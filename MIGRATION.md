@@ -90,6 +90,14 @@ proves restoration and fresh confirmation, not the building's thermal response.
 
 ## Return to 5.0.0.2
 
+Offline verification on 29 November 2026 used the actual Marketplace transaction
+with the exact .2 commit `0c1c44206f6d613b8cec14b9203152b2e998784a` and .3 code
+commit `9a01a476bbd7dc3e129ce59e45eeed11688c8a2e`. Successful update/downgrade and
+interrupted-download recovery both restored all 161 .2 files, installed-version
+metadata and preserved configuration/cache sentinels. The public .2 ZIP matched
+all 271 tracked files; artifact details are in [PUBLISHING.md](PUBLISHING.md).
+This is not a live full-backup restore or proof that .2 avoids hot-water waiting.
+
 After explicit rollback approval, reinstall **5.0.0.2** through the same
 Marketplace repository and perform the agreed restart. Verify all161 exact files,
 unchanged version10 entries, PI/HR timestamps, saved55°C, TUV and disabled Spook.
