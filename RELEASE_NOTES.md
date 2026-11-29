@@ -1,58 +1,67 @@
-# Hodko SAT 5.0.0.2 — compatibility startup repair
+# Hodko SAT 5.0.0.3 — DHW context across an orderly HA restart
 
-Repairs the failed clean start of existing PI/HR and shadow entries in
-**5.0.0.1**. Publishing this release does not install it or restart Home Assistant.
+Offline candidate, not published or installed. Builds on working **5.0.0.2**;
+keeps the existing saved 55°C limit and independent DHW control.
 
-## What changes
+## Change
 
-- Remove HA platform module aliases from the `compat` package. They shadowed the
-  actual SAT submodules, routing platform setup to a two-argument HA function
-  instead of the three-argument SAT platform. The resulting TypeError prevented
-  climate, sensor, number and binary-sensor creation.
-- Initialize the compatibility climate platform before its dependent diagnostics.
-  When shadow loaded the sensor platform first, parallel active setup could skip
-  active sensors before the climate instance existed.
-- Add fresh-process startup regressions for active only, shadow only, and both
-  orders. They execute real HA forwarding and entity registration without eager
-  imports from the legacy conftest. Network I/O is isolated and boiler writes go
-  only to the existing fake coordinator.
+The active PI/HR runtime saves a small one-shot local checkpoint after an orderly
+HA shutdown has drained the control cycle and completed its existing stop writes.
+Only an observed, **not yet started** DHW return may be saved. The next full boot
+consumes the record before staging it; an integration reload cannot use it.
+Identity binds it to the same entry, gateway, settings and operating limits.
 
-The complete integration delta from .1 is **one initialization file plus manifest
-version metadata**. PI/HR policy, original timestamps/TTL, the operating machine,
-command confirmation/retries/keepalive, DHW return/mixing, native SAT5 code and
-configuration schema are unchanged. A saved 55 °C limit stays 55. No new writer,
-settings migration, transport change or DHW ownership change is introduced.
+The record contains original UTC times. A known end keeps its original deadline.
+If the old runtime only observed DHW ON, the last original ON receipt is used as
+a conservative earlier end bound; the first post-boot OFF never starts a fresh
+900-second window. A fresh live ON instead establishes the ordinary live episode.
 
-## Evidence and limits
+Restoration waits for the normal startup OFF/CS10 evidence and fresh water/DHW/
+fault telemetry. Modulation, CH/CS confirmation, original-time PI/HR validity,
+minimum OFF and water/cooling/rise guards remain mandatory. Neither ACKs nor
+telemetry are restored from this checkpoint. Explicit OFF, a safety veto,
+configuration mismatch, future/expired data or storage error blocks its use.
 
-The four final cold-start cases fail against .1 with the live TypeError. Fixing
-only the import leaves one failure when shadow starts first (missing active
-sensors); the complete repair passes all four. Tests check actual entities,
-automatic HEAT intent, unchanged version10/settings, shadow read-only behavior,
-and no boiler enable without fresh evidence. A loaded config entry alone is not
-accepted as success. Complete socket-disabled suites passed: **1,497 tests
-+53 subtests on HA2026.11.2**, **1,479 +53 on historical HA2026.10.2**, with one
-expected duplicate-source skip per profile and no failures/errors. These include
-actual Marketplace downgrade to the exact 80-file .51 tree. The reviewed
-inventory covers 161 component and 73 test files. Both hosted CI profiles passed
-on the repair commit; release acceptance requires matching final-commit and tag
-CI plus verification of the full GitHub source archive.
+Window expiry while CH OFF/low CS is already freshly confirmed reuses that
+confirmation rather than sending another OFF/CS10 solely for a changed reason.
+Pending ON, stale/unconfirmed evidence and actual safety stops are not exempt.
 
-Minimum supported HA remains **2026.11.2**, Python 3.14.8. Offline tests do not
-certify the deployed installation, actual flame, hydraulic heat or live DHW return.
-The .1 test suite's eager platform imports masked this cold-start fault; its old
-green CI is not evidence that the faulty release starts correctly.
+`ally_dhw_restart_status` and `ally_dhw_diagnostics.restart_evidence` distinguish
+staged/restored context from ordinary live episodes. There are no new writes to
+OTGW or to storage on ordinary heating ticks, no new control owner, and no change
+to room targets, shadow's demand proposal or native upstream SAT5 PID/PWM.
 
-## Installation and fallback
+## Historical replay and limits
 
-After separate publication/install approval, update the existing Marketplace fork
-and perform the agreed HA restart. Verify every component file, actual active and
-shadow entities, preserved inputs/limits, fresh command evidence and real heat.
-Do not remove configurations, add a native SAT5 controller or redeploy through
-ha-config. Keep the verified pre-.1 backup.
+27 November 2026, Europe/Prague: archived DHW OFF at **14:33:49.906**, new runtime
+14:37:05, startup OFF confirmation 14:37:53. The old runtime had not retained an
+end/episode through the restart. At 14:37:55 water was79.7°C and at14:38:06 it
+reached80°C, before the new runtime's minimum OFF interval elapsed. At14:48:54
+it was still82.1°C, already beyond the original 900-second window. Consequently
+**this fix alone does not prove a shorter 48-minute outage in that incident**.
+It repairs lost context; it does not raise the80°C ceiling or extend any window.
+The old runtime did not archive its last original ON receipt. Replay covers the
+known end and a conservative bound from the archived ON transition separately.
 
-Rollback to **4.2.1.51** remains available through the same Marketplace repository:
-existing version10 configuration and identities are unchanged. Newly created
-native version13 entries need their own return plan. Published tags and archives
-must not be overwritten. See [migration and return](MIGRATION.md) and
-[publication gates](PUBLISHING.md).
+A separate, explicitly simulated cooler trajectory verifies restored return,
+new OFF/MM/CH/CS proof, unchanged55°C limit and successful cooling. It is not a
+measurement or forecast of the real system after enabling circulation.
+Already started mixing/cooling tests are deliberately not checkpointed: restart
+must not create a second first-ON allowance. Abrupt power/process loss without
+orderly shutdown also uses the previous normal guard. First installation from
+.2 cannot retroactively create a checkpoint .2 never wrote.
+
+## Verification and return
+
+Run both complete socket-disabled profiles and `scripts/check_release.py`.
+Original .49 golden command/state/timer fixtures are not regenerated. PI/HR
+kernel and demand/ramp source hashes remain pinned; the deliberately extended
+evidence/machine files have an explicit reviewed .2→.3 delta and dedicated tests.
+Cold-start ordering, counter wrap, retries, source recovery and Marketplace
+transaction regressions remain included. Results are recorded in PUBLISHING.md.
+Offline success is not proof of live command delivery or hydraulic cooling.
+
+No configuration migration. After separately authorized publication/installation,
+use the existing Marketplace fork and [acceptance/rollback](MIGRATION.md).
+Immediate return is **5.0.0.2** (161 files); older **4.2.1.51** remains available
+for unchanged version10 entries. No tag or previous archive may be overwritten.

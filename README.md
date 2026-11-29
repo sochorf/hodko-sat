@@ -2,10 +2,10 @@
 
 Local maintenance fork of [Smart Autotune Thermostat](https://github.com/Alexwijn/SAT),
 combining **SAT 5.0.0** with an explicitly isolated **hodko.51 PI/HR** controller.
-Version: **5.0.0.2** — compatibility startup repair. Publication is separate
-from installation; use the verified release and migration procedure.
+Version: **5.0.0.3** — offline candidate for DHW recovery across orderly HA restart.
+Not published or installed; use the review and migration procedure.
 Published **5.0.0.1** has a confirmed compatibility-platform cold-start defect.
-Keep **4.2.1.51** as the verified rollback release; do not retry .1 restarts as a fix.
+Keep **5.0.0.2** (or **4.2.1.51**) as the rollback release; do not retry .1 restarts as a fix.
 
 Read [SAT5 adoption and limits](SAT5_ADOPTION.md) before reviewing this change.
 Existing entries retain their controller, version10 schema, entity identities and
@@ -15,7 +15,7 @@ SAT5 features are not automatically activated for existing PI/HR installations.
 The publication target is `sochorf/hodko-sat`. Publication and installation are
 separate operations; preparing this tree does not publish or install it.
 The existing fork publishes releases through standard Marketplace metadata.
-See the [publication procedure](PUBLISHING.md) and [5.0.0.2 release notes](RELEASE_NOTES.md).
+See the [publication procedure](PUBLISHING.md) and [5.0.0.3 candidate notes](RELEASE_NOTES.md).
 
 The `sat` integration domain, saved settings, entity identities and report-cache
 keys remain unchanged. Existing water limits are preserved, including a saved
@@ -36,8 +36,10 @@ The HA/transport adapters remain necessary; this is not an independent ESP32 con
 
 ## Package boundaries
 
-The portable PI/HR decision kernel and operational machine remain byte-identical
-with the published .51. The previous HA/transport adapter lives in `compat`.
+The portable PI/HR kernel and demand/ramp engine remain byte-identical with .51.
+The .3 candidate adds bounded DHW restart evidence to the operating machine and
+HA storage adapter. Existing .49 golden control traces remain unchanged.
+The previous HA/transport adapter lives in `compat`.
 The .2 repair removes colliding HA platform imports and initializes climate
 before its dependent diagnostics, including when shadow starts first.
 Public HA setup/platforms route exactly one policy, leaving existing room targets,
@@ -70,10 +72,11 @@ prove live HA startup, hydraulic operation or delivery of a boiler command.
 
 See [migration and rollback](MIGRATION.md), [upstream documentation](README.upstream.md)
 and [license](LICENSE). Upstream credits and license notices are retained.
-Local review is complete and `publication_ready=true`. The repair commit passed
-both hosted CI profiles; the final publication commit and tag require their own
-CI and public archive verification before release acceptance. Preparation is not
-permission to publish, install, restart HA or change the boiler policy.
+This is an uncommitted offline candidate with `publication_ready=false`. Hosted
+CI and a public archive do not yet exist for .3. Original-time DHW checkpoints
+never restore command ACKs or renew cooling/window deadlines. See the release
+notes for orderly-shutdown, ceiling and historical replay limitations. Preparation
+is not permission to publish, install, restart HA or change the boiler policy.
 
 
 ## Upstream maintenance watch

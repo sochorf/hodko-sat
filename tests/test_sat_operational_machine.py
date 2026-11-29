@@ -145,6 +145,10 @@ def snapshot(r, p):
                  dhw=deepcopy(r.dhw_recovery.__dict__), reports=deepcopy(r.reports.heads),
                  ramp=dict(on=r.ramp.on,water=r.ramp.water), notifications=p.notifications)
     state['dhw']['limits'] = asdict(r.dhw_recovery.limits)
+    # .3 adds provenance only; keep comparing every pre-existing .49 field and
+    # every command/timer. Dedicated restart tests cover the new checkpoint.
+    for key in ('last_on_at', 'restored_end_bound', 'restart_evidence'):
+        state['dhw'].pop(key, None)
     # JSON normalization (tuples -> arrays); preserve unrounded times/float values.
     return json.loads(json.dumps(state,sort_keys=True))
 
@@ -358,6 +362,121 @@ assert not any(n.startswith(('homeassistant','paho','aiohttp','custom_components
                     self.assertFalse(any(n.startswith(('homeassistant','paho','aiohttp','runtime','mqtt_monitor','monitor')) for n in imports))
                 if isinstance(node,ast.Attribute):
                     self.assertNotIn(ast.unparse(node),('self.c','self.hass'))
+
+
+class DHWRestartEvidenceTests(unittest.TestCase):
+    """Original UTC event time is distinct from boot time and monotonic origin."""
+    def make_episode(self, ended=True):
+        d=load_portable()['evidence'].DHWRecovery()
+        with self.assertRaisesRegex(ValueError,'DHW priority'):
+            d.check('On',75,100,65,observed_at=90)
+        if ended:d.check('Off',75,120,65)
+        return d
+
+    def test_checkpoint_round_trip_keeps_original_times_and_no_ack(self):
+        d=self.make_episode()
+        record=d.restart_snapshot(10030,130)
+        self.assertEqual(record,dict(schema=1,saved_at=10030,last_on_at=9990,ended_at=10020))
+        new=load_portable()['evidence'].DHWRecovery()
+        self.assertTrue(new.restore_restart(record,10100,5))
+        self.assertEqual(new.ended,-75)
+        self.assertFalse(new.active)
+        self.assertIsNone(new.started)
+        new.check('Off',75,5,65)
+        self.assertTrue(new.active)
+        self.assertEqual(new.ended,-75)
+        new.heating_sent(75,5)
+        self.assertIsNone(new.restart_snapshot(10101,6))
+
+    def test_missing_end_uses_original_on_lower_bound_across_restarts(self):
+        d=self.make_episode(ended=False)
+        record=d.restart_snapshot(10030,130)
+        new=load_portable()['evidence'].DHWRecovery()
+        self.assertTrue(new.restore_restart(record,10100,5))
+        new.check('Off',75,5,65)
+        self.assertEqual(new.ended,-105)  # UTC 9990, never UTC 10100.
+        self.assertEqual(new.restart_evidence,'last_on_lower_bound')
+        again=new.restart_snapshot(10110,15)
+        self.assertEqual(again['ended_at'],9990)
+        final=load_portable()['evidence'].DHWRecovery()
+        self.assertFalse(final.restore_restart(again,10890,7))  # exact original 900s
+
+    def test_invalid_and_expired_checkpoint_fail_closed(self):
+        record=self.make_episode().restart_snapshot(10030,130)
+        cases=[None,{},dict(record,extra=True),dict(record,schema=True),dict(record,schema=2),
+               dict(record,saved_at=10101),dict(record,last_on_at=10021),
+               dict(record,ended_at=10031),dict(record,ended_at=float('nan')),
+               dict(record,last_on_at='9990'),dict(record,saved_at=float('inf'))]
+        for data in cases:
+            with self.subTest(data=data):
+                d=load_portable()['evidence'].DHWRecovery()
+                self.assertFalse(d.restore_restart(data,10100,5))
+                self.assertFalse(d.seen_dhw)
+        for wall in (9920,10920):
+            self.assertFalse(load_portable()['evidence'].DHWRecovery().restore_restart(record,wall,5))
+
+    def test_live_dhw_on_starts_observed_episode_not_expired_checkpoint(self):
+        record=self.make_episode(False).restart_snapshot(10030,130)
+        new=load_portable()['evidence'].DHWRecovery()
+        self.assertTrue(new.restore_restart(record,10100,5))
+        with self.assertRaisesRegex(ValueError,'DHW priority'):
+            new.check('On',75,5,65,observed_at=4)
+        new.check('Off',75,20,65)
+        self.assertEqual(new.ended,20)
+        self.assertEqual(new.last_on_at,4)
+        self.assertIsNone(new.restart_evidence)
+
+    def test_historical_27_nov_water_still_blocks_return(self):
+        """Measured samples, not a claim about unobserved pumped-water cooling.
+
+        13:33:49.906181Z is the archived DHW OFF, not proof SAT consumed it.
+        Test both that optimistic known-end case and an earlier ON lower bound.
+        Boot ACK 13:37:53Z leaves an ordinary 180s stop/restart guard; by then
+        water was already above 80. Just after original end+900 water was still 82.1.
+        """
+        def epoch(s):return datetime.fromisoformat('2026-11-27T'+s+'+00:00').timestamp()
+        for ended in (epoch('13:33:49.906181'),None):
+            with self.subTest(ended=ended):
+                # Use the archived ON transition as a conservative bound. The
+                # old runtime did not archive its latest original ON receipt.
+                rec=dict(schema=1,saved_at=epoch('13:35:34'),last_on_at=epoch('13:23:57.894278'),ended_at=ended)
+                d=load_portable()['evidence'].DHWRecovery()
+                boot=epoch('13:37:05');self.assertTrue(d.restore_restart(rec,boot,1000))
+                d.check('Off',79.7,1000+50.116961,65)
+                self.assertTrue(d.active)
+                self.assertIsNone(d.started)
+                with self.assertRaisesRegex(ValueError,'at or above ceiling'):
+                    d.check('Off',80,1000+61.921738,65)
+                self.assertIsNone(d.started)
+                with self.assertRaisesRegex(ValueError,'window expired'):
+                    d.check('Off',82.1,1000+(epoch('13:48:54.088120')-boot),65)
+                self.assertEqual(d.counts['starts'],0)
+                self.assertEqual(d.last_result,'window_expired')
+                with self.assertRaisesRegex(ValueError,'outside experimental guard'):
+                    d.check('Off',80.2,1000+(epoch('13:52:54.196759')-boot),65)
+                self.assertIsNone(d.restart_snapshot(epoch('13:53:00'),1955))
+
+    def test_started_or_expired_episode_cannot_be_checkpointed(self):
+        d=self.make_episode()
+        d.heating_sent(75,125)
+        self.assertIsNone(d.restart_snapshot(10030,130))
+        d=self.make_episode()
+        self.assertIsNone(d.restart_snapshot(11000,1100))
+        d.reset(130)
+        self.assertIsNone(d.restart_snapshot(10030,130))
+
+    def test_checkpoint_does_not_relax_mixing_cooling_or_absolute_ceiling(self):
+        for failure in ('ceiling','rising','not_cooling'):
+            with self.subTest(failure=failure):
+                d=load_portable()['evidence'].DHWRecovery()
+                d.restore_restart(self.make_episode().restart_snapshot(10030,130),10100,5)
+                d.check('Off',75,5,65);d.heating_sent(75,5)
+                if failure=='ceiling':at,water,message=6,80,'at or above ceiling'
+                elif failure=='rising':at,water,message=66,77.1,'water rising'
+                else:at,water,message=185,75,'not cooling'
+                with self.assertRaisesRegex(ValueError,message):d.check('Off',water,at,65)
+                self.assertFalse(d.active)
+                self.assertIsNone(d.restart_snapshot(10100+at-5,at))
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@
   "tag": "4.2.1",
   "commit": "6167c0f598d37d08db1bd0ded1008772522c45c9",
   "branch": "codex/hodko-sat",
-  "candidate_version": "5.0.0.1",
+  "candidate_version": "5.0.0.3",
   "python": "3.14.8",
   "homeassistant": "2026.10.2",
   "pytest_homeassistant_custom_component": "0.13.373",

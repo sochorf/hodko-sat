@@ -1,30 +1,32 @@
-# Controlled update and return — 4.2.1.51 ↔ 5.0.0.2
+# Controlled update and return — 5.0.0.2 ↔ 5.0.0.3
 
 Preparation only. Publication is not authorization to install, restart or change
 live control. Marketplace remains the sole owner of `sochorf/hodko-sat`, domain
 `sat`. Do not repeat owner repair, remove configurations, deploy SAT from the host
 configuration Git repository or create another controller for the same boiler.
 
-## Repair of a failed 5.0.0.1 start
+## DHW restart candidate .3
 
-5.0.0.1 can report a loaded config entry while climate and shadow are unavailable
-with a three-versus-two-argument platform setup error. Confirm the exact files
-and log first. Repeating a restart does not repair the import collision.
-The .2 candidate changes only compatibility platform initialization and version
-metadata; policy, transport, configuration schema and saved limits are unchanged.
-Preserve the verified backup from before .1 and take a new diagnostic snapshot;
-do not replace the known working backup with the failed state. The standard
-Marketplace update to .2 still requires publication and installation approval.
-If heat must be recovered sooner, the existing .51 rollback remains available
-with separate authorization. Do not add a native SAT5 entry as a workaround.
+Only the active PI/HR path adds a one-shot local checkpoint on an orderly HA stop.
+It retains an unstarted observed DHW episode and its original UTC times. An
+already started mixing/cooling test, unexpected process loss, configuration
+mismatch, expired/future record or failed storage falls back to the normal guard.
+Integration reloads and explicit OFF do not restore the exception. No cached
+command, telemetry, modulation or boiler ACK is trusted after restart.
+
+The first installation from .2 cannot retroactively produce a checkpoint that
+.2 never saved. Test the next **separately agreed ordinary restart** during a
+naturally observed, unstarted DHW return; do not force DHW or a restart merely
+as part of this preparation. The .2 startup repair remains included.
 
 ## Before a separately authorized installation
 
-1. Verify the published 5.0.0.2 tag, exact commit, both hosted CI profiles and
+1. Verify the published 5.0.0.3 tag, exact commit, both hosted CI profiles and
    complete source archive using [PUBLISHING.md](PUBLISHING.md). Require supported
    HA ≥2026.11.2. Record the actual installed version and file inventory afresh.
 2. Take and verify a fresh full HA backup, including current SAT files,
    entries/registries, Marketplace records and original-time report cache.
+   Include `sat_ally_dhw_<entry_id>` if it exists; never edit or forge its contents.
    Store private backup material outside Git. Record entry IDs and versions,
    disabled/ignored entries, active/shadow settings, member list, transport,
    heating-season/global permission and original report timestamps.
@@ -41,7 +43,7 @@ with separate authorization. Do not add a native SAT5 entry as a workaround.
    the one separately agreed HA restart. No Z2M/OTGW restart, telemetry transport
    switch, manual parameter rewrite or routine manual OFF/HEAT is required.
    A HA restart is a service interruption; uninterrupted heat is not guaranteed.
-2. Verify loaded version **5.0.0.2** and all **161** component hashes, including
+2. Verify loaded version **5.0.0.3** and all **161** component hashes, including
    `compat`. Compare entries/registries/options to the fresh backup: existing
    version10 entries, identities and saved members must remain unchanged.
    No new native controller or water-heater writer may own these entries.
@@ -70,7 +72,33 @@ A fault, loss of preserved configuration, second writer, CS above55 or persisten
 startup/return failure requires a concrete diagnosis and the agreed rollback.
 This document does not independently authorize a new live command or safety bypass.
 
-## Return to 4.2.1.51
+## DHW restart acceptance
+
+Record `ally_dhw_restart_status`, `ally_dhw_diagnostics.restart_evidence`, the
+original DHW end (or conservative last-ON bound), original report times, stop
+and ACK times. A restored record is staged until fresh fault/water/DHW evidence
+and the normal startup sequence pass. The 180s minimum OFF, 80°C return ceiling,
+900s end window, 60s mixing and 180s cooling/drop/rise protections are unchanged.
+Use the actual saved settings, not these example defaults, for live acceptance.
+Window expiry with fresh confirmed CH OFF/CS10 must not create a redundant
+stop transaction. Pending ON, stale evidence and safety stops must still stop.
+
+The 27 November replay does **not** demonstrate that .3 would eliminate the full
+48-minute outage: measured water reached80 before minimum OFF ended and stayed
+above80 past the original return window. A separate simulated cooled trajectory
+proves restoration and fresh confirmation, not the building's thermal response.
+
+## Return to 5.0.0.2
+
+After explicit rollback approval, reinstall **5.0.0.2** through the same
+Marketplace repository and perform the agreed restart. Verify all161 exact files,
+unchanged version10 entries, PI/HR timestamps, saved55°C, TUV and disabled Spook.
+The .2 code ignores the new optional checkpoint. Do not copy it into telemetry or
+command-confirmation caches. Return uses the previous normal water guard, so it
+also restores the known DHW/restart limitation. Keep the verified full backup.
+A later .3 start consumes/discards any stale checkpoint before considering it.
+
+## Older fallback to 4.2.1.51
 
 - With rollback explicitly authorized, select/reinstall **4.2.1.51** through the
   same Marketplace repository. No integration uninstall, owner repair, Git

@@ -223,6 +223,9 @@ class DHWRecovery:
 
     def _clear(self):
         self.seen_dhw = False
+        self.last_on_at = None
+        self.restored_end_bound = None
+        self.restart_evidence = None
         self.ended = None
         self.started = None
         self.initial = None
@@ -246,7 +249,53 @@ class DHWRecovery:
     def reset(self, now=None):
         self._finish('interrupted', monotonic() if now is None else now)
 
-    def check(self, dhw, water, now, normal_limit):
+    def restart_snapshot(self, wall, now):
+        """Unstarted episode only. No command/ACK or new thermal lease is saved.
+
+        The HA adapter writes this once during an orderly shutdown and consumes
+        it before use on the next full boot. A possibly started mixing test is
+        deliberately not restartable from this checkpoint.
+        """
+        if (not self.seen_dhw or self.started is not None or self.last_on_at is None
+                or not all(isfinite(v) for v in (wall, now, self.last_on_at))
+                or not 0 <= now-self.last_on_at < self.limits.dhw_window):
+            return None
+        end = self.ended if self.ended is not None else self.restored_end_bound
+        if end is not None and not 0 <= now-end < self.limits.dhw_window:
+            return None
+        return {'schema': 1, 'saved_at': wall,
+                'last_on_at': wall-(now-self.last_on_at),
+                'ended_at': wall-(now-end) if end is not None else None}
+
+    def restore_restart(self, data, wall, now):
+        """Restore a conservative end bound, never permission to turn CH on.
+
+        If shutdown saw only ON, the first fresh OFF after boot must NOT start
+        a new window. Use the last original ON receipt as an earlier bound.
+        Invalid/future/expired records cannot freshen an existing episode.
+        """
+        if (self.seen_dhw or not isinstance(data, dict)
+                or set(data) != {'schema', 'saved_at', 'last_on_at', 'ended_at'}
+                or type(data['schema']) is not int or data['schema'] != 1):
+            return False
+        saved, on, ended = data['saved_at'], data['last_on_at'], data['ended_at']
+        values = [wall, now, saved, on] + ([] if ended is None else [ended])
+        if any(type(v) not in (int, float) or not isfinite(v) for v in values):
+            return False
+        anchor = on if ended is None else ended
+        if not (on <= anchor <= saved <= wall and 0 <= wall-anchor < self.limits.dhw_window):
+            return False
+        self.last_on_at = now-(wall-on)
+        self.seen_dhw = True
+        self.active = False
+        self.ended = now-(wall-ended) if ended is not None else None
+        self.restored_end_bound = now-(wall-anchor)
+        self.restart_evidence = 'known_end' if ended is not None else 'last_on_lower_bound'
+        self.counts['episodes'] = int(ended is not None)
+        self.phase = 'restart_waiting_for_live_telemetry'
+        return True
+
+    def check(self, dhw, water, now, normal_limit, *, observed_at=None):
         self.active = False
         if dhw not in ('On', 'Off') or not isfinite(water) or not 0 <= water < 100:
             self.reset(now)
@@ -254,11 +303,20 @@ class DHWRecovery:
         if dhw == 'On':
             if not self.seen_dhw or self.ended is not None:
                 self.reset(now)
+            # Use the adapter's original receipt, not the time of re-reading a
+            # cache. Direct core callers provide a live observation at `now`.
+            receipt = now if observed_at is None else observed_at
+            if type(receipt) not in (int, float) or not isfinite(receipt) or not 0 <= now-receipt <= 90:
+                self.reset(now)
+                raise ValueError('Invalid DHW observation time')
+            self.last_on_at = receipt
+            self.restored_end_bound = None
+            self.restart_evidence = None
             self.seen_dhw = True
             self.phase = 'dhw'
             raise ValueError('DHW priority')
         if self.seen_dhw and self.ended is None:
-            self.ended = now
+            self.ended = self.restored_end_bound if self.restored_end_bound is not None else now
             self.counts['episodes'] += 1
         if not self.seen_dhw:
             self.phase = 'normal_guard' if water >= normal_limit else 'idle'
@@ -325,6 +383,7 @@ class DHWRecovery:
 
     def diagnostics(self, now, normal_limit):
         return dict(phase=self.phase, **self.counts,
+                    restart_evidence=self.restart_evidence,
                     effective_ceiling=self.limits.dhw_ceiling if self.active or self.phase == 'ceiling_wait' else normal_limit,
                     since_dhw_end=max(0, now-self.ended) if self.ended is not None else None,
                     since_ch_on=max(0, now-self.started) if self.started is not None else None,

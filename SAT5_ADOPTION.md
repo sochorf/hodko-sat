@@ -1,4 +1,9 @@
-# SAT 5 adoption and startup repair — candidate 5.0.0.2
+# SAT 5 adoption and startup repair — history through 5.0.0.2
+
+The later **5.0.0.3 offline candidate** intentionally extends DHW evidence and
+the operating machine for restart provenance. Byte-identity claims below describe
+the .1/.2 adoption, not those two .3 files. PI/HR kernel/control and old golden
+command/state/timer traces remain unchanged. See [current delta](RELEASE_NOTES.md).
 
 Adoption prepared on 22 November 2026; startup repair prepared on 23 November.
 **5.0.0.1 was published and failed its live compatibility-platform startup.**

@@ -3872,3 +3872,162 @@ async def test_counter_wrap_cache_cannot_ack_a_new_ch_command(ready):
     assert r.telemetry.fields['chenable']==(20,'On',1210)
     k.async_set_heater_state.assert_not_awaited()
     k.async_set_control_setpoint.assert_not_awaited()
+
+
+def restart_record(r, *, ended=1100, on=1080, saved=1150):
+    return {'identity':r.dhw_restore_key,'episode':dict(schema=1,saved_at=saved,last_on_at=on,ended_at=ended)}
+
+
+@pytest.mark.parametrize('case',['valid','reload','identity','expired','future','load_failure','consume_failure'])
+async def test_dhw_restart_checkpoint_consumed_once_before_staging(ready,monkeypatch,case):
+    c,r,k,clock=ready
+    data=restart_record(r)
+    monkeypatch.setattr(type(c.hass),'is_running',property(lambda self:case=='reload'))
+    if case=='identity':data['identity']='different-gateway'
+    if case=='expired':data['episode'].update(last_on_at=1,ended_at=2,saved_at=100)
+    if case=='future':data['episode']['saved_at']=1300
+    r._dhw_store=SimpleNamespace(async_load=AsyncMock(return_value=data),async_save=AsyncMock())
+    if case=='load_failure':r._dhw_store.async_load.side_effect=OSError()
+    if case=='consume_failure':r._dhw_store.async_save.side_effect=OSError()
+    await r.load_dhw_checkpoint()
+    assert (r._dhw_restore_pending is not None)==(case=='valid')
+    assert not r.dhw_recovery.seen_dhw and r.pending is None
+    if case!='load_failure':r._dhw_store.async_save.assert_awaited_once_with(None)
+    if case=='valid':
+        # A second boot finds an already consumed cache, not the old episode.
+        r._dhw_store.async_load.return_value=None
+        await r.load_dhw_checkpoint()
+        assert r._dhw_restore_pending is None
+
+
+@pytest.mark.parametrize('veto',['none','manual_off','permission','fault','clock_jump','already_started'])
+async def test_dhw_checkpoint_shutdown_only_and_current_vetoes(ready,veto):
+    c,r,k,clock=ready
+    await dhw_tick(ready,1200,dhwmode='On',boilertemperature=75)
+    clock[0]=1230
+    r.dhw_recovery.check('Off',75,1230,60)
+    if veto=='manual_off':await c.async_set_hvac_mode(HVACMode.OFF)
+    elif veto=='permission':c.hass.states.async_set('input_boolean.heat_allowed','off')
+    elif veto=='fault':r.tripped='command_not_confirmed'
+    elif veto=='clock_jump':r.last_wall-=20
+    elif veto=='already_started':r.dhw_recovery.heating_sent(75,1230)
+    r._dhw_store=SimpleNamespace(async_save=AsyncMock())
+    order=[]
+    async def stop():order.append('stop')
+    async def save(value):order.append('save');assert r.closed
+    c._async_shutdown=AsyncMock(side_effect=stop)
+    r._dhw_store.async_save.side_effect=save
+    await r.shutdown()
+    assert order==['stop','save']
+    saved=r._dhw_store.async_save.await_args.args[0]
+    assert (saved['episode'] is not None)==(veto=='none')
+    if veto=='none':
+        assert saved['episode']['ended_at']==1230
+        assert saved['episode']['last_on_at']==1190  # original HTTP lower bound
+
+
+@pytest.mark.parametrize('veto',['manual_off','permission','fault','clock_jump'])
+async def test_dhw_staged_restart_cannot_survive_safety_veto(ready,veto):
+    c,r,k,clock=ready
+    r._dhw_restore_pending=restart_record(r)['episode']
+    if veto=='manual_off':await c.async_set_hvac_mode(HVACMode.OFF)
+    elif veto=='permission':c.hass.states.async_set('input_boolean.heat_allowed','off')
+    elif veto=='fault':r.poll.return_value['faultindicator']['value']='On'
+    elif veto=='clock_jump':r.last_wall-=20
+    await c.async_control_heating_loop()
+    assert r._dhw_restore_pending is None
+    assert not r.dhw_recovery.active
+    assert not any(x.args[0]==DeviceState.ON for x in k.async_set_heater_state.await_args_list)
+
+
+async def test_dhw_restart_restores_context_but_not_ack_and_recovers_below_ceiling(ready):
+    """Counterfactual cooling, NOT the observed 27 Nov 80+ degree trajectory."""
+    c,r,k,clock=ready
+    use_55_degree_test_limits(ready)
+    r._dhw_restore_pending=restart_record(r)['episode']
+    r.modulation_confirmed=False
+    # Reproduce the new runtime's ramp origin, not the fixture's older boot.
+    r.ramp=runtime.Ramp(r.policy.minimum_water,55,1200)
+    # A real new startup OFF transaction must be acknowledged first.
+    await r.stop('startup_waiting_for_off_confirmation')
+    assert r.pending[0] is False and r.last_ack is None
+    r.poll.return_value['boilertemperature']['value']=75
+    for field in r.poll.return_value.values():field['epoch']=1
+    await c.async_control_heating_loop()
+    assert r._dhw_restore_pending is not None
+    assert r.pending[0] is False and r.last_ack is None
+    for at in range(1215,1456,15):
+        await dhw_tick(ready,at,chenable='Off',controlsetpoint=10,boilertemperature=75)
+        if r.pending and r.pending[0]:break
+    assert r.pending[0] is True and r.last_ack['on'] is False
+    assert clock[0]>=1380
+    assert r.dhw_recovery.ended==1100
+    assert r.dhw_restart_status=='restored_known_end'
+    assert r.dhw_recovery.started==clock[0]
+    k.async_set_control_max_relative_modulation.assert_awaited()
+    assert all(x.args[0]<=55 for x in k.async_set_control_setpoint.await_args_list)
+    on_at=clock[0]
+    await dhw_tick(ready,on_at+15,chenable='On',controlsetpoint=c._setpoint,boilertemperature=74)
+    # First post-write HTTP update has a receipt lower bound equal to the
+    # command time. Only the next advancing update proves execution after it.
+    assert r.pending is not None and r.last_ack['on'] is False
+    await dhw_tick(ready,on_at+30,chenable='On',controlsetpoint=c._setpoint,boilertemperature=73)
+    assert r.last_ack['on'] is True
+    await dhw_tick(ready,on_at+60,chenable='On',controlsetpoint=c._setpoint,boilertemperature=64)
+    assert r.dhw_recovery.last_result=='cooled'
+    assert r.reports.heads['a']['pi']['observed_at']==ts(1200)
+    assert r.reports.heads['a']['heat_required']['observed_at']==ts(1200)
+
+
+async def test_dhw_restart_expiry_does_not_repeat_confirmed_off_cs10(ready):
+    c,r,k,clock=ready
+    use_55_degree_test_limits(ready)
+    r._dhw_restore_pending=restart_record(r,ended=310,on=300,saved=1000)['episode']
+    await r.stop('startup_waiting_for_off_confirmation')
+    await dhw_tick(ready,1205,chenable='Off',controlsetpoint=10,boilertemperature=82)
+    # The first advancing sample establishes post-command receipt proof.
+    await dhw_tick(ready,1209,chenable='Off',controlsetpoint=10,boilertemperature=82)
+    assert r.last_ack['on'] is False and r.pending is None
+    counts=dict(r.command_writes)
+    await dhw_tick(ready,1215,chenable='Off',controlsetpoint=10,boilertemperature=82)
+    assert r.dhw_recovery.last_result=='window_expired'
+    await dhw_tick(ready,1230,chenable='Off',controlsetpoint=10,boilertemperature=79)
+    assert r.command_writes==counts
+    assert not r.dhw_recovery.seen_dhw
+
+
+async def test_dhw_checkpoint_write_failure_never_changes_control(ready):
+    c,r,k,clock=ready
+    r._dhw_store=SimpleNamespace(async_save=AsyncMock(side_effect=OSError()))
+    await r.save_dhw_checkpoint()
+    assert r.dhw_restart_status=='cache_save_failed'
+    k.async_set_heater_state.assert_not_awaited()
+    k.async_set_control_setpoint.assert_not_awaited()
+
+
+async def test_dhw_full_boot_restores_intent_and_stages_only_until_live_proof(ready,monkeypatch):
+    from homeassistant.core import State
+    c,old,k,clock=ready
+    r=runtime.Runtime(c,SETTINGS);c._ally_runtime=r
+    r._dhw_store=SimpleNamespace(async_load=AsyncMock(return_value=restart_record(r)),async_save=AsyncMock())
+    monkeypatch.setattr(type(c.hass),'is_running',property(lambda self:False))
+    monkeypatch.setattr(c,'async_get_last_state',AsyncMock(return_value=State(c.entity_id,'heat',{
+        'control_mode':'ally_demand','ally_restart_key':r.restore_key})))
+    monkeypatch.setattr(k,'async_added_to_hass',AsyncMock())
+    await r.start()
+    assert c.hvac_mode==HVACMode.HEAT and r.startup_ready
+    assert r._dhw_restore_pending is not None and not r.dhw_recovery.seen_dhw
+    assert r.pending[0] is False and r.last_ack is None
+    assert not r.telemetry.fields and not r.reports.heads
+    assert r.ramp.off_at==1200
+    assert r.modulation_confirmed is False
+    r._dhw_store.async_save.assert_awaited_once_with(None)
+    assert all(x.args[0]!=DeviceState.ON for x in k.async_set_heater_state.await_args_list)
+
+
+async def test_dhw_shutdown_failure_cannot_create_restart_checkpoint(ready):
+    c,r,k,clock=ready
+    r._dhw_store=SimpleNamespace(async_save=AsyncMock())
+    c._async_shutdown=AsyncMock(side_effect=TimeoutError())
+    with pytest.raises(TimeoutError):await r.shutdown()
+    r._dhw_store.async_save.assert_not_awaited()

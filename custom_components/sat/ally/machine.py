@@ -26,7 +26,7 @@ STARTUP_REARM_INTERVAL = 300  # After the bounded boot attempts, one safe probe 
 HEATING_SEASON_ENTITY = "input_boolean.heating_season"
 PASSIVE_WATER_STOPS = frozenset('input_or_transport_error:' + reason for reason in (
     'DHW priority', 'Boiler water outside experimental guard',
-    'DHW residual water at or above ceiling'))
+    'DHW residual water at or above ceiling', 'DHW recovery window expired'))
 
 
 @dataclass(frozen=True)
@@ -129,6 +129,9 @@ class OperationalMachine:
 
     def save_reports(self):
         self.ports.save_reports()
+
+    def restore_dhw_after_restart(self):
+        """Optional host checkpoint hook; the portable machine has no storage."""
 
     def invalidate(self, *, preserve_reports=False, cancel_startup_resume=False):
         if cancel_startup_resume:
@@ -855,8 +858,11 @@ class OperationalMachine:
                 if self.telemetry.value('faultindicator', mono) != 'Off':
                     raise ValueError('Boiler fault')
                 water = self.telemetry.number('boilertemperature', mono)
-                self.dhw_recovery.check(self.telemetry.value('dhwmode', mono), water, mono,
-                                        self.policy.maximum_water + self.limits.water_margin)
+                dhw = self.telemetry.value('dhwmode', mono)
+                self.restore_dhw_after_restart()
+                self.dhw_recovery.check(dhw, water, mono,
+                                        self.policy.maximum_water + self.limits.water_margin,
+                                        observed_at=self.telemetry.fields['dhwmode'][2])
                 if not self.gate():
                     await self.stop('inputs_changed')
                     return

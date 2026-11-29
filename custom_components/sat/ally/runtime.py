@@ -140,6 +140,13 @@ class Runtime(OperationalMachine):
             'return_id': climate._config_entry.options.get('hodko_return_id'),
         }, sort_keys=True).encode()).hexdigest()
         self._report_store = None
+        self._dhw_store = None
+        self._dhw_restore_pending = None
+        self.dhw_restart_status = 'empty'
+        self.dhw_restore_key = sha256(json.dumps({
+            'settings_key': self.restore_key, 'gateway': dict(climate._config_entry.data),
+            'maximum_setpoint': cap, 'modulation': self.modulation_limit,
+        }, sort_keys=True).encode()).hexdigest()
 
     @property
     def attributes(self):
@@ -210,6 +217,7 @@ class Runtime(OperationalMachine):
                 'ally_modulation_limit': self.modulation_limit,
                 'ally_modulation_confirmed': self.modulation_confirmed,
                 'ally_dhw_recovery': self.dhw_recovery.active,
+                'ally_dhw_restart_status': self.dhw_restart_status,
                 'ally_dhw_diagnostics': self.dhw_recovery.diagnostics(
                     monotonic(), self.policy.maximum_water + self.limits.water_margin),
                 'ally_correction_parameters': {k: getattr(self.policy, k) for k in CORRECTION_RANGES},
@@ -230,6 +238,88 @@ class Runtime(OperationalMachine):
         self.report_store.async_delay_save(lambda: {
             'identity': self.restore_key, 'reports': self.reports.snapshot(time())}, 1)
 
+    @property
+    def dhw_store(self):
+        if self._dhw_store is None:
+            self._dhw_store = Store(self.c.hass, 1, 'sat_ally_dhw_' + self.c._config_entry.entry_id)
+        return self._dhw_store
+
+    async def load_dhw_checkpoint(self):
+        """Consume once before staging. Storage failures fall back to cold guard."""
+        self._dhw_restore_pending = None
+        self.dhw_restart_status = 'empty'
+        try:
+            async with asyncio.timeout(5):
+                cached = await self.dhw_store.async_load()
+                # No old checkpoint may survive a crash/reload of this runtime.
+                await self.dhw_store.async_save(None)
+            if (not self.c.hass.is_running and isinstance(cached, dict)
+                    and cached.get('identity') == self.dhw_restore_key):
+                probe = DHWRecovery(self.limits)
+                if probe.restore_restart(cached.get('episode'), time(), monotonic()):
+                    self._dhw_restore_pending = deepcopy(cached['episode'])
+                    self.dhw_restart_status = 'waiting_for_live_telemetry'
+                else:
+                    self.dhw_restart_status = 'invalid_or_expired'
+            elif cached:
+                self.dhw_restart_status = 'identity_or_reload_rejected'
+        except Exception:
+            self._dhw_restore_pending = None
+            self.dhw_restart_status = 'cache_load_failed'
+            _LOGGER.warning('SAT DHW checkpoint unavailable; normal water guard remains active')
+
+    def restore_dhw_after_restart(self):
+        if self._dhw_restore_pending is None:
+            return
+        candidate, self._dhw_restore_pending = self._dhw_restore_pending, None
+        restored = self.dhw_recovery.restore_restart(candidate, time(), monotonic())
+        self.dhw_restart_status = ('restored_' + self.dhw_recovery.restart_evidence
+                                   if restored else 'invalid_or_expired')
+
+    def invalidate(self, *, preserve_reports=False, cancel_startup_resume=False):
+        if cancel_startup_resume:
+            self._dhw_restore_pending = None
+            self.dhw_restart_status = 'operator_cancelled'
+        super().invalidate(preserve_reports=preserve_reports,
+                           cancel_startup_resume=cancel_startup_resume)
+
+    async def cycle(self):
+        try:
+            await super().cycle()
+        finally:
+            # A fault/clock discontinuity or explicit veto cannot be masked by
+            # a still staged checkpoint when the next good sample arrives.
+            if (self.tripped or self.status in ('off_or_permission_unknown',
+                    'input_or_transport_error:Boiler fault',
+                    'input_or_transport_error:Wall clock discontinuity')):
+                self._dhw_restore_pending = None
+                self.dhw_restart_status = 'safety_cancelled'
+
+    async def save_dhw_checkpoint(self):
+        """Called only after orderly shutdown drained the cycle and sent stop.
+
+        Never persist an already started mixing test: restarting must not create
+        a second first-ON/cooling budget. No disk writes on normal control ticks.
+        """
+        episode = None
+        try:
+            mono, wall = monotonic(), time()
+            if (self.c.hvac_mode == HVACMode.HEAT and not self.tripped
+                    and self.ports.permission(self.settings['enabled_entity']) is True
+                    and abs((wall-self.last_wall)-(mono-self.last_mono)) <= 5):
+                # This is historical ON evidence, not a live 90s permission.
+                # The original recovery window bounds it; after boot fresh
+                # fault/water/DHW and command evidence are still mandatory.
+                episode = self.dhw_recovery.restart_snapshot(wall, mono)
+        except (ValueError, TypeError):
+            pass
+        try:
+            async with asyncio.timeout(5):
+                await self.dhw_store.async_save({'identity': self.dhw_restore_key, 'episode': episode})
+        except Exception:
+            self.dhw_restart_status = 'cache_save_failed'
+            _LOGGER.warning('SAT DHW checkpoint could not be saved; next boot uses normal water guard')
+
 
     async def start(self):
         self.starting = True
@@ -239,6 +329,7 @@ class Runtime(OperationalMachine):
             self.starting = False
 
     async def _start(self):
+        await self.load_dhw_checkpoint()
         try:
             cached = await self.report_store.async_load()
             if (cached and cached.get('identity') == self.restore_key
@@ -359,6 +450,7 @@ class Runtime(OperationalMachine):
         async with asyncio.timeout(self.c._mode_timeout):
             async with self.c._mode_lock:
                 await self.c._async_shutdown()
+        await self.save_dhw_checkpoint()
 
     @callback
     def connection_changed(self, connected):
