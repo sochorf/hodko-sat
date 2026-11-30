@@ -1,20 +1,90 @@
-# Current local candidate: Hodko SAT 5.1.0.1
+# Publication preparation — Hodko SAT 5.1.0.1
 
-Prepared 30 November 2026. `publication_ready=false`; no new release or remote CI
-result is claimed. User commits the migration in this repository and the related
-host documentation. Publication and installation are separate authorizations.
+Verified 30 November 2026. **Locally prepared for publication; not published or
+installed.** The tested code is user commit
+`19a91d0335780c61da9098b8ba8ee42cb3c90690`; initial host documentation is
+`819568e`, with the commit-verification record at `24cf743`.
+The user commits this readiness metadata/documentation before publication.
+`publication_ready=true` records the completed local technical review only;
+it does not authorize a push, tag, release, installation, restart or live command.
 
-Before publication: require clean user-committed tree, review the complete delta
-against 5.0.0.3/0422d0d, rerun appropriate pinned profiles and check the component,
-regression and dependency inventory. Record the final SHA. Verify upstream base
-9c2fad9 and preserve .3 as the return artifact. Only then mark publication ready
-in a user-reviewed readiness commit. No force push, owner rewrite or old tag edit.
+Destination: `sochorf/hodko-sat`, branch `codex/hodko-sat`, domain `sat`.
+Upstream base: SAT 5.1.0 / `9c2fad9a7cdb0bf03b58fd0de4b873599e00b541`.
+Immediate return: published 5.0.0.3 / `0422d0d746b49ca57ad1567bf54ec4a6c9a80951`.
 
-On explicit publication authorization, push the reviewed branch; require both CI
-regression profiles and watcher tests on that exact SHA. Create only tag 5.1.0.1,
-require tag CI/publication guard and compare every extracted source-archive byte
-with the tagged tree before publishing RELEASE_NOTES.md. Recheck the public
-archive afterward. Deploy only through the separate 55 °C-first MIGRATION.md.
+## Exact tested scope
+
+The final publication commit must retain these Git trees from the tested code:
+
+- `custom_components/sat`: `7f17492a35fdde878cc83a1ed11da5bced3abaf7` (168 files).
+- `tests`: `7846867f55065a93b8f750a4eb5f1d1945b3a1be` (82 files).
+
+Only reviewed publication metadata/documentation may follow the code commit.
+Dependencies, minimum supported HA 2026.11.2, original-time PI/HR, entry version 10,
+non-writing shadow, command evidence, keepalive and the .3 operating machine
+remain preserved. The kernel only extends the selectable ceiling to 65 °C; it does
+not change saved 55 °C, correction 5, the curve or safety timers. Handover stays
+disabled unless explicitly configured for an independently verified recipient.
+See [full adoption scope and limitations](SAT51_ADOPTION.md).
+
+## Completed checks on the committed code
+
+Fresh clean detached checkout of the exact commit, network sockets disabled:
+
+- HA 2026.11.2: **1,738 passed + 69 subtests**, one expected skip.
+- HA 2026.11.3: **1,738 passed + 69 subtests**, one expected skip.
+- Historical HA 2026.10.2: **1,718 passed + 69 subtests**, one expected skip.
+- Upstream watcher: **23 passed**, mocked API, no remote issue writes.
+- Full component/regression inventory, privacy checks and pinned dependencies
+  verified. The skip is only the standalone-fork/host-tree equality probe.
+- Actual Marketplace .3 → candidate → .3 and interrupted-download regressions
+  preserve entries, registries, report times and independent DHW/Spook settings.
+- A local archive of the code commit matches all **293 tracked files**. It is
+  not the final release archive: the readiness commit changes documentation and
+  metadata, so the final tagged archive must be compared again.
+
+Local evidence is in the host project's ignored `sat510-final-20261130` audit
+directory. HA 2026.11.3 uses the pinned local wheel overlay; hosted CI remains the two
+locked baseline/11.2 profiles plus watcher tests. No hosted success, live HA
+startup, physical thermostat handover or hydraulic behavior is claimed here.
+
+## Return artifact and remote state
+
+Read-only GitHub verification at **30 November 2026 11:49:11 Europe/Prague**:
+remote branch remains at `0422d0d`; tag/release 5.1.0.1 are absent. The .3 release
+and resolved tag point to the immediate-return commit above. All **276** public
+archive files, including all **161** component files, match that Git tree byte
+for byte. Saved ZIP SHA-256:
+`a1219a4874dba756b0319eeeb08cc4107b85b5e1f711b7fc7362ad12a4c3aa0f`.
+[Return release](https://github.com/sochorf/hodko-sat/releases/tag/5.0.0.3).
+ZIP packaging may change; compare extracted bytes, not only the container hash.
+
+## Publication sequence — only after explicit authorization
+
+1. Require the user-committed readiness changes and clean tree. Record the final
+   SHA; require ancestry from `19a91d0`, the exact component/test trees above and
+   only reviewed metadata/documentation after the tested code. Recheck remote
+   state, absent 5.1.0.1 tag/release and available .3 return artifact.
+2. Run `python scripts/check_release.py --for-publication --tag 5.1.0.1`.
+   Push the reviewed branch without force. Require successful hosted CI on that
+   exact SHA: both regression profiles and the upstream-watcher test job.
+3. Create/push only the new annotated `5.1.0.1` tag on the final SHA. Require tag
+   CI, including the publication check, and compare every source-archive byte and
+   the component inventory to the tagged tree. Any mismatch blocks publication.
+4. Publish a standard stable release using the reviewed RELEASE_NOTES.md. Keep
+   older tags/releases unchanged. Re-read the release/tag and verify its archive.
+5. Report final SHA, public release, CI and archive evidence. Do not install.
+   The separate [migration procedure](MIGRATION.md) requires a fresh verified HA
+   backup and first startup/continuity/DHW acceptance at 55 °C with handover disabled.
+
+## Return boundary
+
+At the initial 55 °C stage, use the existing Marketplace entry to return to .3 after
+separate authorization; do not uninstall SAT/shadow or reset report ages. Before
+a return after a future 65 °C pilot, restore SAT/shadow/OTGW to 55 °C, margin 10, correction 5
+and disabled handover: .3 rejects maxima above 60 °C. Offline transaction tests are
+not a live backup-restore test. Heating, automatic DHW and disabled Spook remain
+untouched throughout this publication preparation.
 
 ## Historical 5.0.0.3 publication review
 

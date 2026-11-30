@@ -2,7 +2,7 @@
 
 Local maintenance fork of [Smart Autotune Thermostat](https://github.com/Alexwijn/SAT),
 combining **SAT 5.1.0** with an explicitly isolated **Hodko PI/HR** controller.
-Version: **5.1.0.1**, local candidate; not published or installed.
+Version: **5.1.0.1**, publication prepared; not published or installed.
 The immediate rollback is the published **5.0.0.3** release.
 Read [5.1 migration and optional handover](SAT51_ADOPTION.md).
 
@@ -73,8 +73,10 @@ prove live HA startup, hydraulic operation or delivery of a boiler command.
 
 See [migration and rollback](MIGRATION.md), [upstream documentation](README.upstream.md)
 and [license](LICENSE). Upstream credits and license notices are retained.
-This is an uncommitted offline candidate with `publication_ready=false`. Hosted
-CI and a public archive do not yet exist for 5.1.0.1. Original-time DHW checkpoints
+The migration is committed and locally reviewed; `publication_ready=true`
+records technical readiness only. Commit the final readiness metadata before
+separately authorized publication. Hosted CI and a public archive have not yet
+been verified for 5.1.0.1. Original-time DHW checkpoints
 never restore command ACKs or renew cooling/window deadlines. See the release
 notes for orderly-shutdown, ceiling and historical replay limitations. Preparation
 is not permission to publish, install, restart HA or change the boiler policy.

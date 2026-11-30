@@ -1,7 +1,8 @@
-# Hodko SAT 5.1.0.1 — local migration candidate
+# Hodko SAT 5.1.0.1
 
-Prepared 30 November 2026. Not published or deployed. The running installation
-is not changed by this preparation; the immediate return release is 5.0.0.3.
+Changes relative to 5.0.0.3, which remains the immediate return release.
+Existing Hodko PI/HR settings are retained; first installation stays at 55 °C with
+wall-thermostat handover disabled. Publication is separate from installation.
 
 ## Changes
 
@@ -32,16 +33,17 @@ Offline tests cover default-off lifecycle behavior, optional release/NoACK,
 manual OFF, cold starts in all active/shadow orders, historical fault replays,
 DHW restart provenance, selected 55/60/65 caps, 70/80 guard boundaries and actual
 Marketplace update/return transactions with the genuine 5.0.0.3 tree. Exact final
-results are recorded in SAT51_ADOPTION.md and the host project status.
+results: 1,738 passed + 69 subtests on each HA 2026.11.2/11.3, 1,718 + 69 on
+historical HA 2026.10.2, one explained skip per profile, and 23 watcher tests.
+See SAT51_ADOPTION.md and PUBLISHING.md for the exact tested commit and limits.
 No live transport, physical wall thermostat, embedded SAT, burner or hydraulics
 were tested in this preparation. The new native PID/PWM policy is not enabled
 for an existing Hodko PI/HR entry.
 
 ## Installation / return
 
-User commit and final publication review precede any release. After separately
-authorized publication, back up HA and use the existing Marketplace repository;
-first acceptance remains at **55 °C with handover disabled**. Do not uninstall
+After separately authorized publication, back up HA and use the existing
+Marketplace repository; first acceptance remains at **55 °C with handover disabled**. Do not uninstall
 SAT or shadow. Keep 5.0.0.3 available. Before downgrading after a future 65 °C
 pilot, restore the reviewed 55 °C settings in SAT/shadow/OTGW and disable handover.
 See [staged procedure](MIGRATION.md). Heating and DHW are not changed by this work.

@@ -1,12 +1,12 @@
 # Current procedure: 5.0.0.3 → 5.1.0.1, first at 55 °C
 
-Prepared 30 November 2026; local candidate only. Nothing below authorizes a live
-installation. User commits, then final publication review/explicit publication,
-then separately agreed installation. Marketplace remains the sole SAT owner.
+Prepared 30 November 2026; local publication review completed on code `19a91d0`.
+Nothing below authorizes a live installation. Commit readiness metadata, then
+explicitly authorized publication, then separately agreed installation.
+Marketplace remains the sole SAT owner.
 
-1. Verify the final committed tree, all 168 component files, disabled publication
-   gate until review, successful hosted CI after publication and source-archive
-   equality. Preserve the published .3 tag `0422d0d` and download its return archive.
+1. Verify the final committed tree, all 168 component files, the reviewed
+   publication flag, successful hosted CI and source-archive equality. Preserve the published .3 tag `0422d0d` and download its return archive.
 2. Before installation take a fresh full HA backup including database and add-ons;
    verify complete/readable copies. Record active/shadow entries and report-cache
    provenance, 55°C in SAT/shadow/OTGW, correction5, curve and all safety timings,
