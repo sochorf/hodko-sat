@@ -1,3 +1,7 @@
+Current candidate: [SAT5.1 adoption](SAT51_ADOPTION.md). The following is historical
+5.0 adoption context. The .3 release is already published; current candidate state
+and preservation boundaries are defined in the new document and release policy.
+
 # SAT 5 adoption and startup repair — history through 5.0.0.2
 
 The later **5.0.0.3 offline candidate** intentionally extends DHW evidence and

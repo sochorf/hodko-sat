@@ -7,13 +7,10 @@
     "error": {
       "invalid_device": "This is an invalid device.",
       "connection": "Unable to connect to the gateway.",
+      "rooms_required": "Without an inside sensor at least one room is required, since the rooms are then the only source of heating demand.",
       "mqtt_component": "The MQTT component is unavailable.",
       "unable_to_calibrate": "The calibration process has encountered an issue and could not be completed successfully. Please ensure that your heating system is functioning properly and that all required sensors are connected and working correctly.\n\nIf you continue to experience issues with calibration, consider contacting us for further assistance. We apologize for any inconvenience caused.",
-      "invalid_shadow_settings": "Invalid shadow settings.",
-      "rooms_required": "Without an inside sensor at least one room is required, since the rooms are then the only source of heating demand."
-    },
-    "progress": {
-      "calibration": "Calibrating and finding the overshoot protection value...\n\nPlease wait while we optimize your heating system. This process may take approximately 20 minutes."
+      "invalid_shadow_settings": "Invalid shadow settings."
     },
     "step": {
       "areas": {
@@ -22,13 +19,13 @@
           "main_climates": "Radiators",
           "secondary_climates": "Rooms"
         },
-        "description": "Settings related to thermostat, multi-room and temperature control. The radiators are in the same room as the inside sensor and the rooms have their own target temperatures separate from the system.",
-        "title": "Areas",
         "data_description": {
           "thermostat": "Optional existing thermostat to sync setpoints with.",
           "main_climates": "Radiators in the same room as the inside sensor.",
           "secondary_climates": "Rooms with their own target temperatures. Required when no inside sensor is configured."
-        }
+        },
+        "description": "Settings related to thermostat, multi-room and temperature control. The radiators are in the same room as the inside sensor and the rooms have their own target temperatures separate from the system.",
+        "title": "Areas"
       },
       "automatic_gains": {
         "data": {
@@ -37,42 +34,25 @@
         "description": "This feature adjusts the control parameters of your heating system dynamically, optimizing temperature control for better comfort and energy efficiency. Enabling this option allows SAT to continuously adapt and fine-tune the heating settings based on the environmental conditions. This helps maintain a stable and comfortable environment without manual intervention.\n\nNote: If you choose not to enable automatic gains, you will need to manually enter the PID values for precise temperature control. Please ensure that you have accurate PID values for your specific heating system to achieve optimal performance.",
         "title": "Automatic Gains"
       },
-      "calibrate_system": {
-        "description": "Optimize your heating system by automatically determining the optimal PID values for your setup. When selecting Automatic Gains, please note that the system will go through a calibration process that may take approximately 20 minutes to complete.\n\nAutomatic Gains is recommended for most users as it simplifies the setup process and ensures optimal performance. However, if you're familiar with PID control and prefer to manually set the values, you can choose to skip Automatic Gains.\n\nPlease note that choosing to skip Automatic Gains requires a good understanding of PID control and may require additional manual adjustments to achieve optimal performance.",
-        "menu_options": {
-          "calibrate": "Calibrate and determine your overshoot protection value (approx. 20 min).",
-          "overshoot_protection": "Manually enter the overshoot protection value.",
-          "pid_controller": "Manually enter PID values (not recommended)."
-        },
-        "title": "Calibrate System"
-      },
-      "calibrated": {
-        "description": "The calibration process has completed successfully.\n\nCongratulations! Your Smart Autotune Thermostat (SAT) has been calibrated to optimize the heating performance of your system. During the calibration process, SAT carefully analyzed the heating characteristics and determined the appropriate overshoot protection value to ensure precise temperature control.\n\nOvershoot Protection Value: {minimum_setpoint} °C\n\nThis value represents the maximum amount of overshoot allowed during the heating process. SAT will actively monitor and adjust the heating to prevent excessive overshooting, maintaining a comfortable and efficient heating experience in your home.\n\nPlease note that the overshoot protection value may vary depending on the specific characteristics of your heating system and environmental factors. It has been fine-tuned to provide optimal performance based on the calibration results.",
-        "menu_options": {
-          "calibrate": "Retry calibration",
-          "finish": "Continue with current calibration"
-        },
-        "title": "Calibration Completed"
-      },
       "heating_system": {
         "data": {
           "heating_system": "System"
         },
-        "description": "Selecting the correct heating system type is important for SAT to accurately control the temperature and optimize performance. Choose the option that matches your setup to ensure proper temperature regulation throughout your home.",
-        "title": "Heating System",
         "data_description": {
           "heating_system": "Choose the system that matches your heat emitters."
-        }
+        },
+        "description": "Selecting the correct heating system type is important for SAT to accurately control the temperature and optimize performance. Choose the option that matches your setup to ensure proper temperature regulation throughout your home.",
+        "title": "Heating System"
       },
       "mosquitto": {
         "description": "Select the gateway type so SAT knows which MQTT topics to use.",
         "data": {
           "mode": "Mode"
         },
-        "title": "MQTT Configuration",
         "data_description": {
           "mode": "Pick the gateway type so SAT knows which MQTT topic format to expect."
-        }
+        },
+        "title": "MQTT Configuration"
       },
       "mosquitto_opentherm": {
         "description": "Provide the base MQTT topic (e.g. {example_otgw_topic}) and the device identifier.",
@@ -81,12 +61,12 @@
           "mqtt_topic": "MQTT Topic",
           "device": "Device ID"
         },
-        "title": "OpenTherm Gateway Setup",
         "data_description": {
           "name": "Friendly name shown in Home Assistant.",
           "mqtt_topic": "Base topic used by the gateway (e.g. OTGW/ or OTGW/ABCDEF).",
           "device": "Gateway device identifier (often the OTGW id)."
-        }
+        },
+        "title": "OpenTherm Gateway Setup"
       },
       "mosquitto_ems": {
         "description": "Provide the base MQTT topic (e.g. {example_ems_topic}).",
@@ -94,106 +74,11 @@
           "name": "Name",
           "mqtt_topic": "MQTT Topic"
         },
-        "title": "EMS-ESP Gateway Setup",
         "data_description": {
           "name": "Friendly name shown in Home Assistant.",
           "mqtt_topic": "Base topic used by EMS-ESP (e.g. ems-esp/)."
-        }
-      },
-      "overshoot_protection": {
-        "data": {
-          "minimum_setpoint": "Value"
         },
-        "description": "By providing the overshoot protection value, SAT will adjust the control parameters accordingly to maintain a stable and comfortable heating environment. This manual configuration allows you to fine-tune the system based on your specific setup.\n\nNote: If you are unsure about the overshoot protection value or have not performed the calibration process, it is recommended to cancel the configuration and go through the calibration process to let SAT automatically determine the value for optimal performance.",
-        "title": "Overshoot Protection"
-      },
-      "pid_controller": {
-        "data": {
-          "derivative": "Derivative (kD)",
-          "integral": "Integral (kI)",
-          "proportional": "Proportional (kP)"
-        },
-        "description": "Configure the proportional, integral, and derivative gains manually to fine-tune your heating system. Use this option if you prefer to have full control over the PID controller parameters. Adjust the gains based on your specific heating system characteristics and preferences.",
-        "title": "Configure the PID controller manually."
-      },
-      "sensors": {
-        "data": {
-          "humidity_sensor_entity_id": "Humidity Sensor Entity",
-          "inside_sensor_entity_id": "Inside Sensor Entity",
-          "outside_sensor_entity_id": "Outside Sensor Entity",
-          "wind_sensor_entity_id": "Wind Sensor Entity"
-        },
-        "description": "Select the inside sensor, the outside sensor(s), an optional humidity sensor, and optional wind sensor(s). The inside sensor is optional when you only use rooms.",
-        "title": "Configure sensors",
-        "data_description": {
-          "inside_sensor_entity_id": "Primary indoor temperature sensor. Leave empty when every heated room has its own climate entity; SAT then follows the rooms alone and creates no thermostat of its own.",
-          "outside_sensor_entity_id": "Outdoor sensor or weather entity (you can select multiple).",
-          "humidity_sensor_entity_id": "Optional humidity sensor.",
-          "wind_sensor_entity_id": "Optional wind speed sensor or weather entity (you can select multiple). Pick the sustained wind speed, not gusts. When left empty, the wind speed of a weather entity among the outside sensors is used."
-        }
-      },
-      "serial": {
-        "data": {
-          "device": "URL",
-          "name": "Name"
-        },
-        "description": "Enter a name and a socket URL (e.g. {example_socket}).",
-        "title": "OpenTherm Gateway ( SERIAL )",
-        "data_description": {
-          "name": "Friendly name shown in Home Assistant.",
-          "device": "Socket URL, e.g. socket://otgw.local:25238."
-        }
-      },
-      "simulator": {
-        "data": {
-          "maximum_setpoint": "Maximum Setpoint",
-          "minimum_setpoint": "Minimum Setpoint",
-          "name": "Name",
-          "simulated_cooling": "Simulated Cooling",
-          "simulated_heating": "Simulated Heating",
-          "simulated_warming_up": "Simulated Warming Up"
-        },
-        "description": "This gateway allows you to simulate a boiler for testing and demonstration purposes. Please provide the following information to configure the simulator.\n\nNote: The Simulator Gateway is intended for testing and demonstration purposes only and should not be used in production environments.",
-        "title": "Simulated Gateway ( ADVANCED )"
-      },
-      "switch": {
-        "data": {
-          "device": "Entity",
-          "minimum_setpoint": "Temperature Setting",
-          "name": "Name"
-        },
-        "description": "Choose the control entity and set the temperature. For hot water boilers, use the boiler temperature; for electric heating, use 100.",
-        "title": "PID Thermostat with Pulse Width Modulation (ON/OFF)",
-        "data_description": {
-          "name": "Friendly name shown in Home Assistant.",
-          "device": "Switch, valve, or input_boolean used to control heating.",
-          "minimum_setpoint": "Boiler temp for hot water systems; use 100 for electric heating."
-        }
-      },
-      "user": {
-        "description": "SAT is a smart thermostat capable of auto-tuning itself to optimize temperature control. Select the mode that matches your heating system.",
-        "menu_options": {
-          "mosquitto": "MQTT Gateway (OpenTherm, EMS-ESP, others)",
-          "serial": "Serial Gateway (e.g., OpenTherm)",
-          "esphome": "ESPHome (System services and sensors)",
-          "simulator": "Simulated Gateway (Developer use only)",
-          "switch": "PID Thermostat (Pulse Width Modulation On/Off mode)",
-          "ally_shadow": "Ally PI/HR – read-only shadow"
-        },
-        "title": "Smart Autotune Thermostat (SAT)"
-      },
-      "manufacturer": {
-        "description": "We have attempted to identify the most suitable manufacturer for your heating system based on your gateway type and device information. However, if this does not match your setup, you can select a different manufacturer from the list.",
-        "data": {
-          "manufacturer": "Manufacturer"
-        }
-      },
-      "ally_shadow": {
-        "title": "Ally PI/HR – shadow",
-        "description": "Observe only. No boiler commands. Paste the reviewed JSON settings.",
-        "data": {
-          "settings": "JSON settings"
-        }
+        "title": "EMS-ESP Gateway Setup"
       },
       "mosquitto_otthing": {
         "description": "Provide the base topic without /state (e.g. {example_otthing_topic}).",
@@ -218,7 +103,122 @@
           "device": "ESPHome device to use."
         },
         "title": "ESPHome Setup"
+      },
+      "pid_controller": {
+        "data": {
+          "derivative": "Derivative (kD)",
+          "integral": "Integral (kI)",
+          "proportional": "Proportional (kP)"
+        },
+        "description": "Configure the proportional, integral, and derivative gains manually to fine-tune your heating system. Use this option if you prefer to have full control over the PID controller parameters. Adjust the gains based on your specific heating system characteristics and preferences.",
+        "title": "Configure the PID controller manually."
+      },
+      "sensors": {
+        "data": {
+          "humidity_sensor_entity_id": "Humidity Sensor Entity",
+          "inside_sensor_entity_id": "Inside Sensor Entity",
+          "outside_sensor_entity_id": "Outside Sensor Entity",
+          "wind_sensor_entity_id": "Wind Sensor Entity"
+        },
+        "data_description": {
+          "inside_sensor_entity_id": "Primary indoor temperature sensor. Leave empty when every heated room has its own climate entity; SAT then follows the rooms alone and creates no thermostat of its own.",
+          "outside_sensor_entity_id": "Outdoor sensor or weather entity (you can select multiple).",
+          "humidity_sensor_entity_id": "Optional humidity sensor.",
+          "wind_sensor_entity_id": "Optional wind speed sensor or weather entity (you can select multiple). Pick the sustained wind speed, not gusts. When left empty, the wind speed of a weather entity among the outside sensors is used."
+        },
+        "description": "Select the inside sensor, the outside sensor(s), an optional humidity sensor, and optional wind sensor(s). The inside sensor is optional when you only use rooms.",
+        "title": "Configure sensors"
+      },
+      "serial": {
+        "data": {
+          "device": "URL",
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Friendly name shown in Home Assistant.",
+          "device": "Socket URL, e.g. {example_socket}."
+        },
+        "description": "Enter a name and a socket URL (e.g. {example_socket}).",
+        "title": "OpenTherm Gateway ( SERIAL )"
+      },
+      "simulator": {
+        "data": {
+          "maximum_setpoint": "Maximum Setpoint",
+          "minimum_setpoint": "Minimum Setpoint",
+          "name": "Name",
+          "simulated_cooling": "Simulated Cooling",
+          "simulated_heating": "Simulated Heating",
+          "simulated_warming_up": "Simulated Warming Up"
+        },
+        "description": "This gateway allows you to simulate a boiler for testing and demonstration purposes. Please provide the following information to configure the simulator.\n\nNote: The Simulator Gateway is intended for testing and demonstration purposes only and should not be used in production environments.",
+        "title": "Simulated Gateway ( ADVANCED )"
+      },
+      "switch": {
+        "data": {
+          "device": "Entity",
+          "minimum_setpoint": "Temperature Setting",
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Friendly name shown in Home Assistant.",
+          "device": "Switch, valve, or input_boolean used to control heating.",
+          "minimum_setpoint": "Boiler temp for hot water systems; use 100 for electric heating."
+        },
+        "description": "Choose the control entity and set the temperature. For hot water boilers, use the boiler temperature; for electric heating, use 100.",
+        "title": "PID Thermostat with Pulse Width Modulation (ON/OFF)"
+      },
+      "user": {
+        "description": "SAT is a smart thermostat capable of auto-tuning itself to optimize temperature control. Select the mode that matches your heating system.",
+        "menu_options": {
+          "mosquitto": "MQTT Gateway (OpenTherm, EMS-ESP, others)",
+          "serial": "Serial Gateway (e.g., OpenTherm)",
+          "esphome": "ESPHome (System services and sensors)",
+          "simulator": "Simulated Gateway (Developer use only)",
+          "switch": "PID Thermostat (Pulse Width Modulation On/Off mode)",
+          "ally_shadow": "Ally PI/HR – read-only shadow"
+        },
+        "title": "Smart Autotune Thermostat (SAT)"
+      },
+      "manufacturer": {
+        "description": "We have attempted to identify the most suitable manufacturer for your heating system based on your gateway type and device information. However, if this does not match your setup, you can select a different manufacturer from the list.",
+        "data": {
+          "manufacturer": "Manufacturer"
+        }
+      },
+      "calibrate_system": {
+        "description": "Optimize your heating system by automatically determining the optimal PID values for your setup. When selecting Automatic Gains, please note that the system will go through a calibration process that may take approximately 20 minutes to complete.\n\nAutomatic Gains is recommended for most users as it simplifies the setup process and ensures optimal performance. However, if you're familiar with PID control and prefer to manually set the values, you can choose to skip Automatic Gains.\n\nPlease note that choosing to skip Automatic Gains requires a good understanding of PID control and may require additional manual adjustments to achieve optimal performance.",
+        "menu_options": {
+          "calibrate": "Calibrate and determine your overshoot protection value (approx. 20 min).",
+          "overshoot_protection": "Manually enter the overshoot protection value.",
+          "pid_controller": "Manually enter PID values (not recommended)."
+        },
+        "title": "Calibrate System"
+      },
+      "calibrated": {
+        "description": "The calibration process has completed successfully.\n\nCongratulations! Your Smart Autotune Thermostat (SAT) has been calibrated to optimize the heating performance of your system. During the calibration process, SAT carefully analyzed the heating characteristics and determined the appropriate overshoot protection value to ensure precise temperature control.\n\nOvershoot Protection Value: {minimum_setpoint} °C\n\nThis value represents the maximum amount of overshoot allowed during the heating process. SAT will actively monitor and adjust the heating to prevent excessive overshooting, maintaining a comfortable and efficient heating experience in your home.\n\nPlease note that the overshoot protection value may vary depending on the specific characteristics of your heating system and environmental factors. It has been fine-tuned to provide optimal performance based on the calibration results.",
+        "menu_options": {
+          "calibrate": "Retry calibration",
+          "finish": "Continue with current calibration"
+        },
+        "title": "Calibration Completed"
+      },
+      "overshoot_protection": {
+        "data": {
+          "minimum_setpoint": "Value"
+        },
+        "description": "By providing the overshoot protection value, SAT will adjust the control parameters accordingly to maintain a stable and comfortable heating environment. This manual configuration allows you to fine-tune the system based on your specific setup.\n\nNote: If you are unsure about the overshoot protection value or have not performed the calibration process, it is recommended to cancel the configuration and go through the calibration process to let SAT automatically determine the value for optimal performance.",
+        "title": "Overshoot Protection"
+      },
+      "ally_shadow": {
+        "title": "Ally PI/HR – shadow",
+        "description": "Observe only. No boiler commands. Paste the reviewed JSON settings.",
+        "data": {
+          "settings": "JSON settings"
+        }
       }
+    },
+    "progress": {
+      "calibration": "Calibrating and finding the overshoot protection value...\n\nPlease wait while we optimize your heating system. This process may take approximately 20 minutes."
     }
   },
   "options": {
@@ -227,16 +227,11 @@
         "data": {
           "error_monitoring": "Enable error monitoring",
           "climate_valve_offset": "Climate valve offset",
-          "dynamic_minimum_setpoint": "Dynamic Minimum Setpoint (Experimental)",
-          "force_pulse_width_modulation": "Force Pulse Width Modulation ",
+          "flame_off_setpoint_offset_celsius": "Flame-off setpoint offset",
+          "force_pulse_width_modulation": "Force Pulse Width Modulation",
           "maximum_consumption": "Maximum Consumption",
           "maximum_relative_modulation": "Maximum Relative Modulation",
           "minimum_consumption": "Minimum Consumption",
-          "sample_time": "Sample Time",
-          "simulation": "Simulation",
-          "target_temperature_step": "Target Temperature Step",
-          "thermal_comfort": "Thermal Comfort",
-          "flame_off_setpoint_offset_celsius": "Flame-off setpoint offset",
           "modulation_suppression_delay_seconds": "Modulation suppression delay",
           "modulation_suppression_offset_celsius": "Modulation suppression offset",
           "flow_setpoint_offset_celsius": "Flow setpoint offset",
@@ -244,22 +239,24 @@
           "maximum_boiler_pressure": "Maximum boiler pressure",
           "maximum_pressure_drop_rate": "Maximum pressure drop rate",
           "pressure_max_value_age": "Pressure max value age",
+          "simulation": "Simulation",
           "solar_gain_compensation": "Solar gain compensation",
           "solar_gain_freeze_integral": "Freeze integral during solar gain",
           "solar_gain_min_elevation": "Solar gain minimum elevation",
           "solar_gain_min_rise_per_hour": "Solar gain minimum indoor rise",
-          "solar_gain_setpoint_offset_celsius": "Solar gain setpoint offset"
+          "solar_gain_setpoint_offset_celsius": "Solar gain setpoint offset",
+          "target_temperature_step": "Target Temperature Step",
+          "thermal_comfort": "Thermal Comfort",
+          "dynamic_minimum_setpoint": "Dynamic Minimum Setpoint (Experimental)",
+          "sample_time": "Sample Time",
+          "hodko_boiler_handover": "Boiler handover when SAT releases control (optional)"
         },
         "data_description": {
           "climate_valve_offset": "Temperature gap (target vs current) required to treat a valve as open.",
-          "dynamic_minimum_setpoint": "Activates the dynamic setpoint adjustment based on the boiler's return temperature, which also helps identify if any valves are closed.",
+          "flame_off_setpoint_offset_celsius": "When the flame is off, hold a temporary setpoint at return temperature + offset (Pulse Width Modulation only).",
           "maximum_consumption": "Gas use at maximum modulation, used for consumption estimation.",
           "maximum_relative_modulation": "Cap the boiler modulation percentage (0–100) to limit maximum output.",
           "minimum_consumption": "Gas use at minimum modulation, used for consumption estimation.",
-          "sample_time": "The minimum time interval between updates to the PID controller.",
-          "target_temperature_step": "Step size for target temperature adjustments in the UI.",
-          "thermal_comfort": "Enable the use of the Simmer Index for thermal comfort adjustment.",
-          "flame_off_setpoint_offset_celsius": "When the flame is off, hold a temporary setpoint at return temperature + offset (Pulse Width Modulation only).",
           "modulation_suppression_delay_seconds": "Time after flame-on before suppression can apply (Pulse Width Modulation only).",
           "modulation_suppression_offset_celsius": "How much to lower the flow setpoint during suppression (Pulse Width Modulation only).",
           "flow_setpoint_offset_celsius": "Minimum offset below boiler temperature when clamping setpoint (continuous mode).",
@@ -272,38 +269,43 @@
           "solar_gain_min_elevation": "Minimum sun elevation (degrees) required before solar gain detection can trigger.",
           "solar_gain_min_rise_per_hour": "Minimum indoor temperature rise rate required to detect solar gain (°C/h).",
           "solar_gain_setpoint_offset_celsius": "Temporary requested setpoint reduction applied while solar gain is active.",
+          "target_temperature_step": "Step size for target temperature adjustments in the UI.",
+          "thermal_comfort": "Enable the use of the Simmer Index for thermal comfort adjustment.",
           "simulation": "Enable simulation mode (no real boiler commands are sent).",
           "error_monitoring": "Send SAT-related errors to the developer via Sentry to help diagnose issues.",
-          "force_pulse_width_modulation": "Force Pulse Width Modulation even when modulation control is available (useful for relay-style control)."
+          "force_pulse_width_modulation": "Force Pulse Width Modulation even when modulation control is available (useful for relay-style control).",
+          "dynamic_minimum_setpoint": "Activates the dynamic setpoint adjustment based on the boiler's return temperature, which also helps identify if any valves are closed.",
+          "sample_time": "The minimum time interval between updates to the PID controller.",
+          "hodko_boiler_handover": "Default disabled. Requires a verified wall thermostat. Does not enable embedded OTGW SAT. PI/HR releases only on shutdown/unload with HEAT intent."
         },
         "title": "Advanced"
       },
       "general": {
         "data": {
-          "automatic_gains_value": "Automatic Gains Value",
           "derivative": "Derivative (kD)",
-          "derivative_time_weight": "Derivative Time Weight",
-          "duty_cycle": "Maximum Duty Cycle for Pulse Width Modulation",
           "heating_curve_coefficient": "Heating Curve Coefficient",
-          "heating_curve_version": "Heating Curve Version",
           "integral": "Integral (kI)",
           "maximum_setpoint": "Maximum Setpoint",
-          "dynamic_minimum_setpoint_version": "Minimum Setpoint Controller Version",
-          "pid_controller_version": "PID Controller Version",
           "proportional": "Proportional (kP)",
           "window_sensors": "Contact Sensors",
-          "heating_mode": "Heating Mode"
+          "heating_mode": "Heating Mode",
+          "automatic_gains_value": "Automatic Gains Value",
+          "derivative_time_weight": "Derivative Time Weight",
+          "duty_cycle": "Maximum Duty Cycle for Pulse Width Modulation",
+          "heating_curve_version": "Heating Curve Version",
+          "dynamic_minimum_setpoint_version": "Minimum Setpoint Controller Version",
+          "pid_controller_version": "PID Controller Version"
         },
         "data_description": {
-          "automatic_gains_value": "The value used for automatic gains in the PID controller.",
           "derivative": "The derivative term (kD) in the PID controller, responsible for mitigating overshooting.",
-          "derivative_time_weight": "A parameter to adjust the influence of the derivative term over time, particularly useful for reducing undershoot during the warm-up phase when the heating curve coefficient is correctly set.",
-          "duty_cycle": "The maximum duty cycle for Pulse Width Modulation (PWM), controlling the boiler's on-off cycles.",
           "heating_curve_coefficient": "The coefficient used to adjust the heating curve.",
           "integral": "The integral term (kI) in the PID controller, responsible for reducing steady-state error.",
           "maximum_setpoint": "The optimal temperature for efficient boiler operation.",
           "proportional": "The proportional term (kP) in the PID controller, responsible for the immediate response to errors.",
-          "window_sensors": "Contact Sensors that trigger the system to react when a window or door is open for a period of time."
+          "window_sensors": "Contact Sensors that trigger the system to react when a window or door is open for a period of time.",
+          "automatic_gains_value": "The value used for automatic gains in the PID controller.",
+          "derivative_time_weight": "A parameter to adjust the influence of the derivative term over time, particularly useful for reducing undershoot during the warm-up phase when the heating curve coefficient is correctly set.",
+          "duty_cycle": "The maximum duty cycle for Pulse Width Modulation (PWM), controlling the boiler's on-off cycles."
         },
         "description": "Core heating control settings (limits, heating curve, sensors).",
         "title": "General"
@@ -314,9 +316,9 @@
           "general": "General",
           "presets": "Presets",
           "system_configuration": "System Configuration",
+          "room_presets": "Room Presets",
           "control_mode": "Řízení kotle: pokoj / PI/HR",
-          "operating_limits": "Water, demand correction and DHW recovery",
-          "room_presets": "Room Presets"
+          "operating_limits": "Water, demand correction and DHW recovery"
         }
       },
       "presets": {
@@ -339,24 +341,50 @@
       "system_configuration": {
         "data": {
           "cycles_per_hour": "Duty Cycles per hour",
-          "automatic_duty_cycle": "Automatic duty cycle",
           "sync_climates_with_mode": "Synchronize climates with mode",
-          "overshoot_protection": "Overshoot Protection (with PWM)",
           "sensor_max_value_age": "Temperature Sensor maximum value age",
           "window_minimum_open_time": "Minimum time for window to be open",
-          "frost_protection_temperature": "Frost Protection Temperature"
+          "window_minimum_closed_time": "Minimum time for window to be closed",
+          "frost_protection_temperature": "Frost Protection Temperature",
+          "automatic_duty_cycle": "Automatic duty cycle",
+          "overshoot_protection": "Overshoot Protection (with PWM)"
         },
         "data_description": {
           "cycles_per_hour": "The maximum amount of duty cycles per hour.",
-          "automatic_duty_cycle": "Enable or disable automatic duty cycle for Pulse Width Modulation (PWM).",
-          "overshoot_protection": "Enable overshoot protection with Pulse Width Modulation (PWM) to prevent boiler temperature overshooting.",
           "sensor_max_value_age": "The maximum age of the temperature sensor value before considering it as a stall.",
           "window_minimum_open_time": "The minimum time a window must be open before the system reacts.",
+          "window_minimum_closed_time": "The minimum time all windows must be closed before heating resumes.",
           "sync_climates_with_mode": "Also set HVAC mode on room climates when it changes here.",
-          "frost_protection_temperature": "Keep heating when the room drops below this temperature, even while the thermostat is off. Set to 0 to disable."
+          "frost_protection_temperature": "Keep heating when the room drops below this temperature, even while the thermostat is off. Set to 0 to disable.",
+          "automatic_duty_cycle": "Enable or disable automatic duty cycle for Pulse Width Modulation (PWM).",
+          "overshoot_protection": "Enable overshoot protection with Pulse Width Modulation (PWM) to prevent boiler temperature overshooting."
         },
         "description": "Timing and synchronization behavior for cycles, sensors, and HVAC mode.",
         "title": "System Configuration"
+      },
+      "room_presets": {
+        "title": "Room Presets",
+        "description": "Pick the room to set preset temperatures for. The home temperature is the room's normal target and defaults to the house home temperature. Presets you do not tick only lower the room relative to it and never raise it.",
+        "data": {
+          "room": "Room"
+        }
+      },
+      "room_preset": {
+        "title": "Room Presets",
+        "description": "What each preset means for {room}. Tick the presets this room has its own temperature for.",
+        "data": {
+          "fixed": "Leave this room alone",
+          "own": "Presets with their own temperature",
+          "home_temperature": "Home Temperature",
+          "comfort_temperature": "Comfort Temperature",
+          "sleep_temperature": "Sleep Temperature",
+          "away_temperature": "Away Temperature",
+          "activity_temperature": "Activity Temperature"
+        },
+        "data_description": {
+          "fixed": "Presets never change the target temperature of this room.",
+          "own": "Only the ticked presets use the temperature set below; the others follow the house preset."
+        }
       },
       "control_mode": {
         "title": "Řízení kotle",
@@ -372,9 +400,9 @@
       },
       "operating_limits": {
         "title": "Water, demand correction and DHW recovery",
-        "description": "Maximum updates both PI/HR and SAT caps (up to 60 °C). On reload SAT sends SH to OTGW; verify a new boiler limit report before HEAT. Normal guard = maximum + margin: 55 + 10 = 65 °C; 60 + 5 = 65 °C; 60 + 10 = 70 °C. It must remain below the DHW recovery ceiling. Raising the cap does not change the curve or correction. Saving requires CH OFF/CS10 confirmation and leaves SAT OFF; DHW unchanged. Then use Align shadow with active SAT in the observer options and verify the displayed values. Po doložené TUV platí během promíchání absolutní mez návratu. Relativní růst se posuzuje až po této době; čas ochlazení i okno TUV zůstávají původní.",
+        "description": "Maximum updates both PI/HR and SAT caps (up to 65 °C). On reload SAT sends SH to OTGW; verify a new boiler limit report before HEAT. Normal guard = maximum + margin: 55 + 10 = 65 °C; 60 + 5 = 65 °C; 65 + 5 = 70 °C. It must remain below the DHW recovery ceiling. Raising the cap does not change the curve or correction. Saving requires CH OFF/CS10 confirmation and leaves SAT OFF; DHW unchanged. Then use Align shadow with active SAT in the observer options and verify the displayed values. Po doložené TUV platí během promíchání absolutní mez návratu. Relativní růst se posuzuje až po této době; čas ochlazení i okno TUV zůstávají původní.",
         "data": {
-          "maximum_water": "PI/HR and SAT water maximum (°C, at most 60)",
+          "maximum_water": "PI/HR and SAT water maximum (°C, at most 65)",
           "water_margin": "Rezerva běžné vodní blokace nad maximem (°C)",
           "dhw_ceiling": "Mez vody pro návrat po TUV (°C, návrat pod mezí)",
           "dhw_window": "Maximální okno návratu po TUV (s)",
@@ -400,30 +428,6 @@
         "data": {
           "source_entry": "Active SAT to copy settings from"
         }
-      },
-      "room_presets": {
-        "title": "Room Presets",
-        "description": "Pick the room to set preset temperatures for. The home temperature is the room's normal target and defaults to the house home temperature. Presets you do not tick only lower the room relative to it and never raise it.",
-        "data": {
-          "room": "Room"
-        }
-      },
-      "room_preset": {
-        "title": "Room Presets",
-        "description": "What each preset means for {room}. Tick the presets this room has its own temperature for.",
-        "data": {
-          "fixed": "Leave this room alone",
-          "own": "Presets with their own temperature",
-          "home_temperature": "Home Temperature",
-          "comfort_temperature": "Comfort Temperature",
-          "sleep_temperature": "Sleep Temperature",
-          "away_temperature": "Away Temperature",
-          "activity_temperature": "Activity Temperature"
-        },
-        "data_description": {
-          "fixed": "Presets never change the target temperature of this room.",
-          "own": "Only the ticked presets use the temperature set below; the others follow the house preset."
-        }
       }
     },
     "abort": {
@@ -446,7 +450,7 @@
       "description": "This service resets the integrating part of the PID controller for the specified climate entity. This may be useful if the integral value has become too large or if the PID controller's performance has degraded."
     },
     "pulse_width_modulation": {
-      "name": "Pulse Width Modulation ",
+      "name": "Pulse Width Modulation",
       "description": "Force enable or disable the Pulse Width Modulation, do note that it may be turned on or off automatically right after again.",
       "fields": {
         "enabled": {
@@ -484,6 +488,30 @@
     "room_fault": {
       "title": "{room} reports a valve problem",
       "description": "The device in {room} on {name} reports a valve alarm. Check its installation, calibration and any external temperature sensor link."
+    },
+    "control_loop_stalled": {
+      "title": "Heating control stopped responding",
+      "description": "SAT has not completed a control cycle for {name} in 15 minutes, so the boiler may not follow the demand. Check the connection to the boiler and the log, then reload the integration. This clears itself when control resumes."
+    },
+    "missing_inside_temperature": {
+      "title": "Inside temperature is missing",
+      "description": "SAT has had no inside temperature for {name} for over 10 minutes and released the boiler: a thermostat on an OpenTherm gateway takes over, otherwise heating is off. Check the inside temperature sensor. SAT takes control back when it returns."
+    },
+    "missing_outside_temperature": {
+      "title": "Outside temperature is missing",
+      "description": "SAT has had no outside temperature for {name} for over 10 minutes and released the boiler: a thermostat on an OpenTherm gateway takes over, otherwise heating is off. Check the outside temperature sensor or weather entity. SAT takes control back when it returns."
+    },
+    "missing_room_temperatures": {
+      "title": "No room can be reached",
+      "description": "SAT has not been able to read any room of {name} for over 10 minutes and released the boiler: a thermostat on an OpenTherm gateway takes over, otherwise heating is off. Check the room thermostats. SAT takes control back when one returns."
+    },
+    "running_on_fallback_sensor": {
+      "title": "Heating on a backup temperature",
+      "description": "The inside temperature sensor of {name} is lost, so SAT controls on {source} instead and learns nothing meanwhile. Thermostats on radiators read warm, so the room may stay cooler than its target. Check the sensor. SAT returns to it by itself."
+    },
+    "missing_boiler": {
+      "title": "Boiler gateway cannot be reached",
+      "description": "SAT has not heard from the boiler gateway of {name} for over 10 minutes while heating is on, so it stopped commanding and is trying to release the boiler. Check the gateway and the MQTT broker. SAT takes control back when the gateway returns."
     }
   },
   "entity": {

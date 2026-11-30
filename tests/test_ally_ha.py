@@ -622,7 +622,7 @@ async def test_limits_flow_validates_before_writes_and_preserves_backup(ready):
     entry=SimpleNamespace(entry_id=original.entry_id,data={**original.data,'mode':'mqtt_opentherm'},
         options={**original.options,'hodko_room_backup':{'options':{'maximum_setpoint':50},'target':23}})
     flow=SatOptionsFlowHandler(entry);flow.hass=c.hass
-    result=await flow.async_step_operating_limits({**asdict(runtime.OperatingLimits()),'maximum_water':61})
+    result=await flow.async_step_operating_limits({**asdict(runtime.OperatingLimits()),'maximum_water':66})
     assert result['errors']['base']=='invalid_operating_limits'
     k.async_set_heater_state.assert_not_awaited()
     result=await flow.async_step_operating_limits({**asdict(runtime.OperatingLimits()),'maximum_water':50,'dhw_ceiling':78})
@@ -2586,7 +2586,7 @@ async def test_historical_1624_cycle_has_earlier_refresh_reserve(ready):
     k.async_set_heater_state.assert_not_awaited()
 
 
-@pytest.mark.parametrize('maximum,margin,back_max', [(55,10,50),(60,5,55),(60,10,55)])
+@pytest.mark.parametrize('maximum,margin,back_max', [(55,10,50),(60,5,55),(60,10,55),(65,5,55)])
 async def test_unified_water_and_correction_form_is_atomic_and_reversible(ready,maximum,margin,back_max):
     from custom_components.sat.compat.config_flow import SatOptionsFlowHandler
     from dataclasses import asdict
@@ -2630,7 +2630,7 @@ async def test_unified_water_and_correction_form_is_atomic_and_reversible(ready,
     assert back._mode_target['hodko_ally']['policy']['sustained_delay']==900
 
 @pytest.mark.parametrize('change',[
-    {'maximum_water':61},{'maximum_water':60.01},{'maximum_water':True},{'maximum_water':float('nan')},
+    {'maximum_water':66},{'maximum_water':65.01},{'maximum_water':True},{'maximum_water':float('nan')},
     {'maximum_water':60,'water_margin':20,'dhw_ceiling':80},
     {'maximum_water':60,'water_margin':10,'dhw_ceiling':70},
     {'maximum_water':55,'water_margin':20,'dhw_ceiling':75},
@@ -2661,21 +2661,21 @@ async def test_expanded_form_preserves_saved_55_and_margin_without_writes(ready)
     flow=SatOptionsFlowHandler(entry);flow.hass=c.hass
     form=await flow.async_step_operating_limits()
     fields={key.schema:(key.default(),value) for key,value in form['data_schema'].schema.items()}
-    assert fields['maximum_water'][0]==55 and fields['maximum_water'][1].config['max']==60
+    assert fields['maximum_water'][0]==55 and fields['maximum_water'][1].config['max']==65
     assert fields['water_margin'][0]==10
     assert entry.options==options
     k.async_set_heater_state.assert_not_awaited()
     k.async_set_control_setpoint.assert_not_awaited()
 
 
-@pytest.mark.parametrize('margin,water,allowed',[(5,64.9,True),(5,65,False),(10,69.9,True),(10,70,False)])
-async def test_60_water_guard_and_shadow_use_same_boundary(ready,margin,water,allowed):
+@pytest.mark.parametrize('maximum,margin,water,allowed',[(60,5,64.9,True),(60,5,65,False),(60,10,69.9,True),(60,10,70,False),(65,5,69.9,True),(65,5,70,False)])
+async def test_water_guard_and_shadow_use_same_boundary(ready,maximum,margin,water,allowed):
     from dataclasses import replace
     from custom_components.sat.ally.shadow import Observer
     c,r,k,clock=ready
-    k._options={**k._options,'maximum_setpoint':60}
-    r.policy=replace(r.policy,maximum_water=60)
-    r.engine.policy=r.policy;r.ramp.maximum=60
+    k._options={**k._options,'maximum_setpoint':maximum}
+    r.policy=replace(r.policy,maximum_water=maximum)
+    r.engine.policy=r.policy;r.ramp.maximum=maximum
     r.limits=runtime.OperatingLimits(water_margin=margin)
     r.dhw_recovery=runtime.DHWRecovery(r.limits)
     o=Observer(SETTINGS['members'],SETTINGS['enabled_entity'],1000,r.policy,r.limits)
@@ -2686,14 +2686,14 @@ async def test_60_water_guard_and_shadow_use_same_boundary(ready,margin,water,al
     await c.async_control_heating_loop()
     assert (result['status']=='heat') is allowed
     k.async_set_heater_state.assert_awaited_with(DeviceState.ON if allowed else DeviceState.OFF)
-    assert r.attributes['ally_operating_limits']['normal_water_guard']==60+margin
+    assert r.attributes['ally_operating_limits']['normal_water_guard']==maximum+margin
 
 
-@pytest.mark.parametrize('margin', [5,10])
-async def test_60_dhw_exception_retains_original_deadlines(ready,margin):
+@pytest.mark.parametrize('maximum,margin', [(60,5),(60,10),(65,5)])
+async def test_dhw_exception_retains_original_deadlines(ready,maximum,margin):
     limits=runtime.OperatingLimits(water_margin=margin)
-    limits.validate_water(60)
-    g=runtime.DHWRecovery(limits);guard=60+margin
+    limits.validate_water(maximum)
+    g=runtime.DHWRecovery(limits);guard=maximum+margin
     with pytest.raises(ValueError,match='experimental guard'):g.check('Off',72,0,guard)
     with pytest.raises(ValueError,match='priority'):g.check('On',75,0,guard)
     g.check('Off',74,30,guard);g.heating_sent(74,30)
@@ -2707,7 +2707,7 @@ async def test_60_dhw_exception_retains_original_deadlines(ready,margin):
     with pytest.raises(ValueError,match='ceiling'):g.check('Off',80,30,guard)
 
 
-@pytest.mark.parametrize('maximum', [55,60])
+@pytest.mark.parametrize('maximum', [55,60,65])
 async def test_coordinator_sends_saved_maximum_only_to_otgw_sh(ready,maximum):
     from custom_components.sat.compat.mqtt.opentherm import SatOpenThermMqttCoordinator
     c,r,k,clock=ready
@@ -2719,7 +2719,7 @@ async def test_coordinator_sends_saved_maximum_only_to_otgw_sh(ready,maximum):
     obj._publish_command.assert_awaited_once_with(f'SH={float(maximum)}')
 
 
-@pytest.mark.parametrize('maximum', [55,60])
+@pytest.mark.parametrize('maximum', [55,60,65])
 async def test_active_request_and_ramp_respect_selected_cap(ready,maximum):
     from dataclasses import replace
     c,r,k,clock,values=await confirmed_keepalive(ready)
@@ -3900,7 +3900,7 @@ async def test_dhw_restart_checkpoint_consumed_once_before_staging(ready,monkeyp
         assert r._dhw_restore_pending is None
 
 
-@pytest.mark.parametrize('veto',['none','manual_off','permission','fault','clock_jump','already_started'])
+@pytest.mark.parametrize('veto',['none','manual_off','permission','fault','clock_jump','already_started','handover'])
 async def test_dhw_checkpoint_shutdown_only_and_current_vetoes(ready,veto):
     c,r,k,clock=ready
     await dhw_tick(ready,1200,dhwmode='On',boilertemperature=75)
@@ -3911,6 +3911,7 @@ async def test_dhw_checkpoint_shutdown_only_and_current_vetoes(ready,veto):
     elif veto=='fault':r.tripped='command_not_confirmed'
     elif veto=='clock_jump':r.last_wall-=20
     elif veto=='already_started':r.dhw_recovery.heating_sent(75,1230)
+    elif veto=='handover':c._handover_complete=True
     r._dhw_store=SimpleNamespace(async_save=AsyncMock())
     order=[]
     async def stop():order.append('stop')
@@ -3918,7 +3919,7 @@ async def test_dhw_checkpoint_shutdown_only_and_current_vetoes(ready,veto):
     c._async_shutdown=AsyncMock(side_effect=stop)
     r._dhw_store.async_save.side_effect=save
     await r.shutdown()
-    assert order==['stop','save']
+    assert order==(['save'] if veto=='handover' else ['stop','save'])
     saved=r._dhw_store.async_save.await_args.args[0]
     assert (saved['episode'] is not None)==(veto=='none')
     if veto=='none':
@@ -4031,3 +4032,20 @@ async def test_dhw_shutdown_failure_cannot_create_restart_checkpoint(ready):
     c._async_shutdown=AsyncMock(side_effect=TimeoutError())
     with pytest.raises(TimeoutError):await r.shutdown()
     r._dhw_store.async_save.assert_not_awaited()
+
+
+@pytest.mark.parametrize('veto', ['none','permission','season','fault','startup','water_guard'])
+async def test_optional_pihr_lifecycle_handover_respects_current_vetoes(ready,veto):
+    from custom_components.sat.handover import Handover
+    c,r,k,clock=ready
+    c._handover_mode=Handover.WALL_THERMOSTAT
+    c.hass.states.async_set('input_boolean.heating_season','on')
+    r.status='heat';r.startup_ready=True
+    if veto=='permission':c.hass.states.async_set(SETTINGS['enabled_entity'],'off')
+    if veto=='season':c.hass.states.async_set('input_boolean.heating_season','off')
+    if veto=='fault':r.tripped='command_not_confirmed'
+    if veto=='startup':r.startup_ready=False
+    if veto=='water_guard':r.status='input_or_transport_error:Water above experimental guard'
+    k.async_handover_to_thermostat=AsyncMock()
+    await r.shutdown()
+    assert k.async_handover_to_thermostat.await_count==(1 if veto=='none' else 0)

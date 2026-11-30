@@ -75,14 +75,14 @@ async def test_cs_timeout_stops_later_writes(setup):
     assert coordinator.setpoint is None  # No physical boiler acknowledgement.
 
 
-async def test_cached_mqtt_values_loaded_without_original_timestamps(setup):
+async def test_cached_dynamic_mqtt_values_are_not_restored(setup):
     _, coordinator, _, _ = setup
     coordinator._store = AsyncMock()
     coordinator._store.async_load.return_value = {'TSet': '55', 'centralheating': 'ON', 'flame': 'ON'}
     await coordinator._load_stored_data()
-    assert coordinator.active and coordinator.flame_active
-    assert coordinator.setpoint == 55
-    assert set(coordinator.data) == {'TSet', 'centralheating', 'flame'}
+    assert not coordinator.active and not coordinator.flame_active
+    assert coordinator.setpoint is None
+    assert not coordinator.data
 
 
 def test_pi_hr_attributes_are_not_room_demand(hass):
@@ -156,14 +156,17 @@ def test_dhw_enabled_and_active_share_one_topic(setup):
     assert 'domestichotwaterenable' not in coordinator.get_tracked_entities()
 
 
-async def test_pwm_on_without_return_temperature_uses_requested_setpoint(setup, monkeypatch):
+@pytest.mark.parametrize("return_value", [None, 0, -1])
+async def test_pwm_on_without_return_temperature_uses_flow_fallback(setup, monkeypatch, return_value):
     _, coordinator, control, publish = setup
     coordinator.data.update({'Tboiler': 35, 'flame': 'OFF', 'domestichotwater': 'OFF'})
+    if return_value is not None:
+        coordinator.data['Tret'] = return_value
     control._control_setpoint = 10
     control._pwm._enabled = True
     control._pwm._status = PWMStatus.ON
     monkeypatch.setattr(control._pwm, 'update', lambda **kw: None)
     await control.update(demand(45))
-    assert coordinator.return_temperature is None
-    assert control.control_setpoint == 45
+    assert coordinator.return_temperature == return_value
+    assert control.control_setpoint == 53  # flow 35 + flame-off offset 18
     assert 'CH=1' in payloads(publish)

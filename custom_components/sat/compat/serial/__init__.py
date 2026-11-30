@@ -197,6 +197,12 @@ class SatSerialCoordinator(SatDataUpdateCoordinator):
 
         await super().async_set_control_thermostat_setpoint(value)
 
+    async def async_handover_to_thermostat(self):
+        if self._simulation:
+            return
+        await self._api.set_control_setpoint(0)
+        await self._api.set_max_relative_mod("-")
+
     async def async_set_heater_state(self, state: DeviceState) -> None:
         if not self._simulation:
             await self._api.set_ch_enable_bit(1 if state == DeviceState.ON else 0)

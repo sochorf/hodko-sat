@@ -1,3 +1,25 @@
+# Current local candidate: Hodko SAT 5.1.0.1
+
+Prepared 30 November 2026. `publication_ready=false`; no new release or remote CI
+result is claimed. User commits the migration in this repository and the related
+host documentation. Publication and installation are separate authorizations.
+
+Before publication: require clean user-committed tree, review the complete delta
+against 5.0.0.3/0422d0d, rerun appropriate pinned profiles and check the component,
+regression and dependency inventory. Record the final SHA. Verify upstream base
+9c2fad9 and preserve .3 as the return artifact. Only then mark publication ready
+in a user-reviewed readiness commit. No force push, owner rewrite or old tag edit.
+
+On explicit publication authorization, push the reviewed branch; require both CI
+regression profiles and watcher tests on that exact SHA. Create only tag 5.1.0.1,
+require tag CI/publication guard and compare every extracted source-archive byte
+with the tagged tree before publishing RELEASE_NOTES.md. Recheck the public
+archive afterward. Deploy only through the separate 55 °C-first MIGRATION.md.
+
+## Historical 5.0.0.3 publication review
+
+The following records the prior release preparation, not current readiness.
+
 # Publication preparation — Hodko SAT 5.0.0.3
 
 Verified 29 November 2026. **Prepared for publication; not published or installed.**

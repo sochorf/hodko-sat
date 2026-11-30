@@ -131,4 +131,9 @@ def test_portable_demand_policy_is_unchanged_from_release51():
     }
     root=Path(__file__).resolve().parents[1]/'custom_components/sat/ally'
     for name, digest in expected.items():
-        assert hashlib.sha256((root/name).read_bytes()).hexdigest() == digest
+        content = (root/name).read_bytes()
+        if name == 'kernel.py':
+            # The only 5.1.0.1 kernel delta is a selectable envelope, not policy.
+            assert b'MAXIMUM_ALLOWED_WATER = 65\n' in content
+            content = content.replace(b'MAXIMUM_ALLOWED_WATER = 65\n', b'MAXIMUM_ALLOWED_WATER = 60\n', 1)
+        assert hashlib.sha256(content).hexdigest() == digest

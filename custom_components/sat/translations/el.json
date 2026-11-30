@@ -7,7 +7,10 @@
     "error": {
       "invalid_device": "Η συσκευή δεν είναι έγκυρη.",
       "connection": "Δεν είναι δυνατή η σύνδεση με την πύλη.",
-      "rooms_required": "Χωρίς εσωτερικό αισθητήρα απαιτείται τουλάχιστον ένα δωμάτιο, καθώς τα δωμάτια είναι τότε η μόνη πηγή ζήτησης θέρμανσης."
+      "rooms_required": "Χωρίς εσωτερικό αισθητήρα απαιτείται τουλάχιστον ένα δωμάτιο, καθώς τα δωμάτια είναι τότε η μόνη πηγή ζήτησης θέρμανσης.",
+      "mqtt_component": "The MQTT component is unavailable.",
+      "unable_to_calibrate": "The calibration process has encountered an issue and could not be completed successfully. Please ensure that your heating system is functioning properly and that all required sensors are connected and working correctly.\n\nIf you continue to experience issues with calibration, consider contacting us for further assistance. We apologize for any inconvenience caused.",
+      "invalid_shadow_settings": "Invalid shadow settings."
     },
     "step": {
       "areas": {
@@ -133,7 +136,7 @@
         },
         "data_description": {
           "name": "Φιλικό όνομα που εμφανίζεται στο Home Assistant.",
-          "device": "URL socket, π.χ. socket://otgw.local:25238."
+          "device": "URL socket, π.χ. {example_socket}."
         },
         "description": "Εισαγάγετε όνομα και URL socket (π.χ. {example_socket}).",
         "title": "OpenTherm Gateway ( SERIAL )"
@@ -171,7 +174,8 @@
           "serial": "Σειριακή Πύλη (π.χ. OpenTherm)",
           "esphome": "ESPHome (Υπηρεσίες συστήματος και αισθητήρες)",
           "simulator": "Προσομοιωμένη Πύλη (μόνο για προγραμματιστές)",
-          "switch": "PID Θερμοστάτης (Διαμόρφωση Πλάτους Παλμού Εντός/Εκτός)"
+          "switch": "PID Θερμοστάτης (Διαμόρφωση Πλάτους Παλμού Εντός/Εκτός)",
+          "ally_shadow": "Ally PI/HR – read-only shadow"
         },
         "title": "Smart Autotune Thermostat (SAT)"
       },
@@ -180,7 +184,41 @@
         "data": {
           "manufacturer": "Κατασκευαστής"
         }
+      },
+      "calibrate_system": {
+        "description": "Optimize your heating system by automatically determining the optimal PID values for your setup. When selecting Automatic Gains, please note that the system will go through a calibration process that may take approximately 20 minutes to complete.\n\nAutomatic Gains is recommended for most users as it simplifies the setup process and ensures optimal performance. However, if you're familiar with PID control and prefer to manually set the values, you can choose to skip Automatic Gains.\n\nPlease note that choosing to skip Automatic Gains requires a good understanding of PID control and may require additional manual adjustments to achieve optimal performance.",
+        "menu_options": {
+          "calibrate": "Calibrate and determine your overshoot protection value (approx. 20 min).",
+          "overshoot_protection": "Manually enter the overshoot protection value.",
+          "pid_controller": "Manually enter PID values (not recommended)."
+        },
+        "title": "Calibrate System"
+      },
+      "calibrated": {
+        "description": "The calibration process has completed successfully.\n\nCongratulations! Your Smart Autotune Thermostat (SAT) has been calibrated to optimize the heating performance of your system. During the calibration process, SAT carefully analyzed the heating characteristics and determined the appropriate overshoot protection value to ensure precise temperature control.\n\nOvershoot Protection Value: {minimum_setpoint} °C\n\nThis value represents the maximum amount of overshoot allowed during the heating process. SAT will actively monitor and adjust the heating to prevent excessive overshooting, maintaining a comfortable and efficient heating experience in your home.\n\nPlease note that the overshoot protection value may vary depending on the specific characteristics of your heating system and environmental factors. It has been fine-tuned to provide optimal performance based on the calibration results.",
+        "menu_options": {
+          "calibrate": "Retry calibration",
+          "finish": "Continue with current calibration"
+        },
+        "title": "Calibration Completed"
+      },
+      "overshoot_protection": {
+        "data": {
+          "minimum_setpoint": "Value"
+        },
+        "description": "By providing the overshoot protection value, SAT will adjust the control parameters accordingly to maintain a stable and comfortable heating environment. This manual configuration allows you to fine-tune the system based on your specific setup.\n\nNote: If you are unsure about the overshoot protection value or have not performed the calibration process, it is recommended to cancel the configuration and go through the calibration process to let SAT automatically determine the value for optimal performance.",
+        "title": "Overshoot Protection"
+      },
+      "ally_shadow": {
+        "title": "Ally PI/HR – shadow",
+        "description": "Observe only. No boiler commands. Paste the reviewed JSON settings.",
+        "data": {
+          "settings": "JSON settings"
+        }
       }
+    },
+    "progress": {
+      "calibration": "Calibrating and finding the overshoot protection value...\n\nPlease wait while we optimize your heating system. This process may take approximately 20 minutes."
     }
   },
   "options": {
@@ -189,10 +227,12 @@
         "data": {
           "error_monitoring": "Ενεργοποίηση παρακολούθησης σφαλμάτων",
           "climate_valve_offset": "Μετατόπιση βαλβίδας κλιματισμού",
-          "force_pulse_width_modulation": "Επιβολή Διαμόρφωσης Πλάτους Παλμού ",
+          "flame_off_setpoint_offset_celsius": "Μετατόπιση σημείου ρύθμισης με σβηστή φλόγα",
+          "force_pulse_width_modulation": "Επιβολή Διαμόρφωσης Πλάτους Παλμού",
           "maximum_consumption": "Μέγιστη Κατανάλωση",
           "maximum_relative_modulation": "Μέγιστη Σχετική Διαμόρφωση",
           "minimum_consumption": "Ελάχιστη Κατανάλωση",
+          "modulation_suppression_delay_seconds": "Καθυστέρηση καταστολής διαμόρφωσης",
           "modulation_suppression_offset_celsius": "Μετατόπιση καταστολής διαμόρφωσης",
           "flow_setpoint_offset_celsius": "Μετατόπιση setpoint προσαγωγής",
           "minimum_boiler_pressure": "Ελάχιστη πίεση λέβητα",
@@ -207,14 +247,23 @@
           "solar_gain_setpoint_offset_celsius": "Μετατόπιση setpoint για ηλιακό κέρδος",
           "target_temperature_step": "Βήμα Στόχου Θερμοκρασίας",
           "thermal_comfort": "Θερμική Άνεση",
-          "flame_off_setpoint_offset_celsius": "Μετατόπιση σημείου ρύθμισης με σβηστή φλόγα",
-          "modulation_suppression_delay_seconds": "Καθυστέρηση καταστολής διαμόρφωσης"
+          "dynamic_minimum_setpoint": "Dynamic Minimum Setpoint (Experimental)",
+          "sample_time": "Sample Time",
+          "hodko_boiler_handover": "Boiler handover when SAT releases control (optional)"
         },
         "data_description": {
           "climate_valve_offset": "Διαφορά θερμοκρασίας (στόχος έναντι τρέχουσας) για να θεωρείται ανοικτή μια βαλβίδα.",
+          "flame_off_setpoint_offset_celsius": "Όταν η φλόγα είναι σβηστή, κρατά προσωρινό setpoint στο επιστροφής + offset (μόνο Διαμόρφωση Πλάτους Παλμού).",
           "maximum_consumption": "Κατανάλωση αερίου στη μέγιστη διαμόρφωση, για εκτίμηση κατανάλωσης.",
           "maximum_relative_modulation": "Περιορίζει το ποσοστό διαμόρφωσης του λέβητα (0–100) για περιορισμό μέγιστης ισχύος.",
           "minimum_consumption": "Κατανάλωση αερίου στη χαμηλότερη διαμόρφωση, για εκτίμηση κατανάλωσης.",
+          "modulation_suppression_delay_seconds": "Χρόνος μετά την έναυση πριν εφαρμοστεί η καταστολή (μόνο Διαμόρφωση Πλάτους Παλμού).",
+          "modulation_suppression_offset_celsius": "Μείωση του setpoint προσαγωγής κατά την καταστολή (μόνο Διαμόρφωση Πλάτους Παλμού).",
+          "flow_setpoint_offset_celsius": "Ελάχιστη απόσταση κάτω από τη θερμοκρασία του λέβητα κατά τον περιορισμό του setpoint (συνεχής λειτουργία).",
+          "minimum_boiler_pressure": "Κατώτερο όριο πίεσης για τον έλεγχο κατάστασης (bar).",
+          "maximum_boiler_pressure": "Ανώτερο όριο πίεσης για τον έλεγχο κατάστασης (bar).",
+          "maximum_pressure_drop_rate": "Μέγιστη επιτρεπόμενη πτώση πίεσης πριν επισημανθεί πρόβλημα (bar/h).",
+          "pressure_max_value_age": "Μέγιστη ηλικία μιας μέτρησης πίεσης πριν επισημανθεί πρόβλημα.",
           "solar_gain_compensation": "Μειώνει τη ζητούμενη θέρμανση όταν η εσωτερική θερμοκρασία ανεβαίνει γρήγορα λόγω πιθανής ηλιακής ακτινοβολίας.",
           "solar_gain_freeze_integral": "Αποφεύγει το wind-up του ολοκληρωτικού όρου όσο η αντιστάθμιση ηλιακού κέρδους είναι ενεργή.",
           "solar_gain_min_elevation": "Ελάχιστο ηλιακό ύψος (μοίρες) πριν ενεργοποιηθεί η ανίχνευση ηλιακού κέρδους.",
@@ -225,14 +274,9 @@
           "simulation": "Ενεργοποιεί λειτουργία προσομοίωσης (δεν αποστέλλονται πραγματικές εντολές στον λέβητα).",
           "error_monitoring": "Στέλνει σφάλματα που σχετίζονται με το SAT στο Sentry για διάγνωση.",
           "force_pulse_width_modulation": "Επιβάλλει τη Διαμόρφωση Πλάτους Παλμού ακόμη και όταν υπάρχει έλεγχος διαμόρφωσης (χρήσιμο για ρελέ).",
-          "flame_off_setpoint_offset_celsius": "Όταν η φλόγα είναι σβηστή, κρατά προσωρινό setpoint στο επιστροφής + offset (μόνο Διαμόρφωση Πλάτους Παλμού).",
-          "modulation_suppression_delay_seconds": "Χρόνος μετά την έναυση πριν εφαρμοστεί η καταστολή (μόνο Διαμόρφωση Πλάτους Παλμού).",
-          "modulation_suppression_offset_celsius": "Μείωση του setpoint προσαγωγής κατά την καταστολή (μόνο Διαμόρφωση Πλάτους Παλμού).",
-          "flow_setpoint_offset_celsius": "Ελάχιστη απόσταση κάτω από τη θερμοκρασία του λέβητα κατά τον περιορισμό του setpoint (συνεχής λειτουργία).",
-          "minimum_boiler_pressure": "Κατώτερο όριο πίεσης για τον έλεγχο κατάστασης (bar).",
-          "maximum_boiler_pressure": "Ανώτερο όριο πίεσης για τον έλεγχο κατάστασης (bar).",
-          "maximum_pressure_drop_rate": "Μέγιστη επιτρεπόμενη πτώση πίεσης πριν επισημανθεί πρόβλημα (bar/h).",
-          "pressure_max_value_age": "Μέγιστη ηλικία μιας μέτρησης πίεσης πριν επισημανθεί πρόβλημα."
+          "dynamic_minimum_setpoint": "Activates the dynamic setpoint adjustment based on the boiler's return temperature, which also helps identify if any valves are closed.",
+          "sample_time": "The minimum time interval between updates to the PID controller.",
+          "hodko_boiler_handover": "Default disabled. Requires a verified wall thermostat. Does not enable embedded OTGW SAT. PI/HR releases only on shutdown/unload with HEAT intent."
         },
         "title": "Για προχωρημένους"
       },
@@ -244,7 +288,13 @@
           "maximum_setpoint": "Μέγιστο Setpoint",
           "proportional": "Αναλογικός (kP)",
           "window_sensors": "Αισθητήρες Επαφής",
-          "heating_mode": "Λειτουργία Θέρμανσης"
+          "heating_mode": "Λειτουργία Θέρμανσης",
+          "automatic_gains_value": "Automatic Gains Value",
+          "derivative_time_weight": "Derivative Time Weight",
+          "duty_cycle": "Maximum Duty Cycle for Pulse Width Modulation",
+          "heating_curve_version": "Heating Curve Version",
+          "dynamic_minimum_setpoint_version": "Minimum Setpoint Controller Version",
+          "pid_controller_version": "PID Controller Version"
         },
         "data_description": {
           "derivative": "Ο παράγωγος όρος (kD) του PID.",
@@ -252,7 +302,10 @@
           "integral": "Ο ολοκληρωτικός όρος (kI) του PID.",
           "maximum_setpoint": "Βέλτιστη θερμοκρασία για αποδοτική λειτουργία λέβητα.",
           "proportional": "Ο αναλογικός όρος (kP) του PID.",
-          "window_sensors": "Αισθητήρες επαφής που ενεργοποιούν αντίδραση όταν ένα παράθυρο/πόρτα είναι ανοικτό."
+          "window_sensors": "Αισθητήρες επαφής που ενεργοποιούν αντίδραση όταν ένα παράθυρο/πόρτα είναι ανοικτό.",
+          "automatic_gains_value": "The value used for automatic gains in the PID controller.",
+          "derivative_time_weight": "A parameter to adjust the influence of the derivative term over time, particularly useful for reducing undershoot during the warm-up phase when the heating curve coefficient is correctly set.",
+          "duty_cycle": "The maximum duty cycle for Pulse Width Modulation (PWM), controlling the boiler's on-off cycles."
         },
         "description": "Βασικές ρυθμίσεις ελέγχου θέρμανσης (όρια, καμπύλη, αισθητήρες).",
         "title": "Γενικά"
@@ -263,7 +316,9 @@
           "general": "Γενικά",
           "presets": "Προεπιλογές",
           "system_configuration": "Ρύθμιση Συστήματος",
-          "room_presets": "Προεπιλογές δωματίων"
+          "room_presets": "Προεπιλογές δωματίων",
+          "control_mode": "Řízení kotle: pokoj / PI/HR",
+          "operating_limits": "Water, demand correction and DHW recovery"
         }
       },
       "presets": {
@@ -289,14 +344,20 @@
           "sync_climates_with_mode": "Συγχρονισμός κλιματισμών με λειτουργία",
           "sensor_max_value_age": "Μέγιστη ηλικία τιμής αισθητήρα",
           "window_minimum_open_time": "Ελάχιστος χρόνος ανοίγματος παραθύρου",
-          "frost_protection_temperature": "Θερμοκρασία αντιπαγετικής προστασίας"
+          "window_minimum_closed_time": "Ελάχιστος χρόνος κλεισίματος παραθύρου",
+          "frost_protection_temperature": "Θερμοκρασία αντιπαγετικής προστασίας",
+          "automatic_duty_cycle": "Automatic duty cycle",
+          "overshoot_protection": "Overshoot Protection (with PWM)"
         },
         "data_description": {
           "cycles_per_hour": "Μέγιστος αριθμός κύκλων ανά ώρα.",
           "sensor_max_value_age": "Μέγιστη ηλικία τιμής αισθητήρα πριν θεωρηθεί στάσιμη.",
           "window_minimum_open_time": "Ελάχιστος χρόνος που πρέπει να είναι ανοικτό ένα παράθυρο.",
+          "window_minimum_closed_time": "Ελάχιστος χρόνος που πρέπει να είναι κλειστά όλα τα παράθυρα πριν συνεχιστεί η θέρμανση.",
           "sync_climates_with_mode": "Εφαρμόζει επίσης τη λειτουργία HVAC στα κλίματα των δωματίων όταν αλλάζει εδώ.",
-          "frost_protection_temperature": "Συνέχιση θέρμανσης όταν το δωμάτιο πέσει κάτω από αυτή τη θερμοκρασία, ακόμη και με τον θερμοστάτη κλειστό. Ορίστε 0 για απενεργοποίηση."
+          "frost_protection_temperature": "Συνέχιση θέρμανσης όταν το δωμάτιο πέσει κάτω από αυτή τη θερμοκρασία, ακόμη και με τον θερμοστάτη κλειστό. Ορίστε 0 για απενεργοποίηση.",
+          "automatic_duty_cycle": "Enable or disable automatic duty cycle for Pulse Width Modulation (PWM).",
+          "overshoot_protection": "Enable overshoot protection with Pulse Width Modulation (PWM) to prevent boiler temperature overshooting."
         },
         "description": "Ρυθμίσεις χρόνου και συγχρονισμού για κύκλους, αισθητήρες και λειτουργία HVAC.",
         "title": "Ρύθμιση Συστήματος"
@@ -324,7 +385,63 @@
           "fixed": "Οι προεπιλογές δεν αλλάζουν ποτέ τη θερμοκρασία-στόχο αυτού του δωματίου.",
           "own": "Μόνο οι επιλεγμένες προεπιλογές χρησιμοποιούν τη θερμοκρασία που ορίζεται παρακάτω· οι υπόλοιπες ακολουθούν την προεπιλογή του σπιτιού."
         }
+      },
+      "control_mode": {
+        "title": "Řízení kotle",
+        "description": "Změna stejné SAT integrace. PI/HR řídí kotel podle hlavic. Návrat obnoví uložený pokojový cíl. Oba režimy se po přechodu načtou vypnuté. TUV se nemění.",
+        "data": {
+          "control_mode": "Režim (room_pid = pokojový, ally_demand = hlavice)",
+          "settings": "Nastavení PI/HR (JSON; pro návrat se nepoužije)"
+        }
+      },
+      "control_mode_confirm": {
+        "title": "Potvrdit zastavení a změnu nastavení SAT",
+        "description": "Odesláním vypnete požadavek SAT na vytápění. Počkejte přibližně 30 sekund a odešlete znovu pro čerstvé potvrzení OTGW. Při chybě se režim nezmění, topení může zůstat vypnuté. TUV zůstává aktivní. Po úspěchu zkontrolujte načtení a vstupy; HEAT zapněte výslovně."
+      },
+      "operating_limits": {
+        "title": "Water, demand correction and DHW recovery",
+        "description": "Maximum updates both PI/HR and SAT caps (up to 65 °C). On reload SAT sends SH to OTGW; verify a new boiler limit report before HEAT. Normal guard = maximum + margin: 55 + 10 = 65 °C; 60 + 5 = 65 °C; 65 + 5 = 70 °C. It must remain below the DHW recovery ceiling. Raising the cap does not change the curve or correction. Saving requires CH OFF/CS10 confirmation and leaves SAT OFF; DHW unchanged. Then use Align shadow with active SAT in the observer options and verify the displayed values. Po doložené TUV platí během promíchání absolutní mez návratu. Relativní růst se posuzuje až po této době; čas ochlazení i okno TUV zůstávají původní.",
+        "data": {
+          "maximum_water": "PI/HR and SAT water maximum (°C, at most 65)",
+          "water_margin": "Rezerva běžné vodní blokace nad maximem (°C)",
+          "dhw_ceiling": "Mez vody pro návrat po TUV (°C, návrat pod mezí)",
+          "dhw_window": "Maximální okno návratu po TUV (s)",
+          "cooling_time": "Čas na ochlazení po CH ON (s)",
+          "cooling_drop": "Minimální pokles vody (°C)",
+          "residual_rise": "Povolený vzestup po promíchání nad minimum od CH ON (°C)",
+          "restart_delay": "Minimální odstávka CH (s)",
+          "ramp_rate": "Maximální růst požadavku (°C/min)",
+          "sustained_start": "High PI threshold (%)",
+          "sustained_release": "Correction release PI (%)",
+          "sustained_delay": "Correction delay (s)",
+          "sustained_rise": "Correction rise (°C/min)",
+          "sustained_fall": "Correction fall (°C/min)",
+          "sustained_max": "Maximum correction (°C)",
+          "sustained_pi_age": "PI correction age (s, also capped by TTL)",
+          "sustained_gap": "Maximum evaluation gap (s)",
+          "mixing_time": "Doba promíchání po prvním CH ON (s, bez posunu okna TUV)"
+        }
+      },
+      "shadow_limits": {
+        "title": "Align shadow with active SAT",
+        "description": "Copy the selected active SAT runtime PI/HR policy (including curve, report lifetime and correction) and operating limits into this observer. Only matching members, permissions and telemetry sources are offered. Only shadow reloads; its correction timer resets. No active SAT, OTGW, DHW or room targets are changed. Shadow remains a pre-ramp proposal and does not simulate active DHW recovery. Configure and verify the active SAT first.",
+        "data": {
+          "source_entry": "Active SAT to copy settings from"
+        }
       }
+    },
+    "abort": {
+      "shadow_recreate": "Remove and recreate only the shadow entry to change settings.",
+      "mode_transport": "Přepnutí podporuje pouze MQTT OTGW.",
+      "mode_unchanged": "Vybraný režim je již nastaven.",
+      "shadow_no_matching_sat": "No matching active PI/HR SAT found. Check members, permissions and telemetry sources; nothing changed."
+    },
+    "error": {
+      "invalid_control_mode": "Neplatné nastavení nebo chybějící údaje pro návrat.",
+      "waiting_for_stop": "Čekám na nové potvrzení CH OFF a CS10. Počkejte a odešlete znovu.",
+      "mode_transition_failed": "Přechod selhal. Nastavení se neuložilo; zkontrolujte vypnutí a začněte znovu.",
+      "invalid_operating_limits": "Neplatné limity nebo jejich kombinace; zkontrolujte rozsahy, topnou křivku a limit SAT.",
+      "shadow_sync_failed": "Settings changed or the active runtime has not loaded the saved values consistently. Check SAT and retry; shadow was not changed."
     }
   },
   "services": {
@@ -333,7 +450,7 @@
       "description": "Επαναφέρει το ολοκληρωτικό μέρος του PID για τη συγκεκριμένη οντότητα climate."
     },
     "pulse_width_modulation": {
-      "name": "Διαμόρφωση Πλάτους Παλμού ",
+      "name": "Διαμόρφωση Πλάτους Παλμού",
       "description": "Επιβολή ενεργοποίησης ή απενεργοποίησης της Διαμόρφωσης Πλάτους Παλμού . Σημειώστε ότι μπορεί να αλλάξει αυτόματα αμέσως μετά.",
       "fields": {
         "enabled": {
@@ -371,6 +488,30 @@
     "room_fault": {
       "title": "Το {room} αναφέρει πρόβλημα βαλβίδας",
       "description": "Η συσκευή στο {room} του {name} αναφέρει συναγερμό βαλβίδας. Ελέγξτε την εγκατάσταση, τη βαθμονόμηση και τη σύνδεση με τυχόν εξωτερικό αισθητήρα θερμοκρασίας."
+    },
+    "control_loop_stalled": {
+      "title": "Ο έλεγχος θέρμανσης δεν ανταποκρίνεται",
+      "description": "Το SAT δεν έχει ολοκληρώσει κύκλο ελέγχου για το {name} εδώ και 15 λεπτά, οπότε ο λέβητας ίσως δεν ακολουθεί τη ζήτηση. Ελέγξτε τη σύνδεση με τον λέβητα και το αρχείο καταγραφής και επαναφορτώστε την ενσωμάτωση. Η ειδοποίηση εξαφανίζεται όταν επανέλθει ο έλεγχος."
+    },
+    "missing_inside_temperature": {
+      "title": "Λείπει η εσωτερική θερμοκρασία",
+      "description": "Το SAT δεν έχει εσωτερική θερμοκρασία για το {name} για περισσότερα από 10 λεπτά και απελευθέρωσε τον λέβητα: αναλαμβάνει ο θερμοστάτης της πύλης OpenTherm, αλλιώς η θέρμανση είναι κλειστή. Ελέγξτε τον εσωτερικό αισθητήρα. Το SAT επαναφέρει τον έλεγχο όταν επιστρέψει."
+    },
+    "missing_outside_temperature": {
+      "title": "Λείπει η εξωτερική θερμοκρασία",
+      "description": "Το SAT δεν έχει εξωτερική θερμοκρασία για το {name} για περισσότερα από 10 λεπτά και απελευθέρωσε τον λέβητα: αναλαμβάνει ο θερμοστάτης της πύλης OpenTherm, αλλιώς η θέρμανση είναι κλειστή. Ελέγξτε τον εξωτερικό αισθητήρα ή την οντότητα καιρού. Το SAT επαναφέρει τον έλεγχο όταν επιστρέψει."
+    },
+    "missing_room_temperatures": {
+      "title": "Κανένα δωμάτιο δεν είναι προσβάσιμο",
+      "description": "Το SAT δεν μπορεί να διαβάσει κανένα δωμάτιο του {name} για περισσότερα από 10 λεπτά και απελευθέρωσε τον λέβητα: αναλαμβάνει ο θερμοστάτης της πύλης OpenTherm, αλλιώς η θέρμανση είναι κλειστή. Ελέγξτε τους θερμοστάτες των δωματίων. Το SAT επαναφέρει τον έλεγχο όταν επιστρέψει κάποιος."
+    },
+    "running_on_fallback_sensor": {
+      "title": "Θέρμανση με εφεδρική θερμοκρασία",
+      "description": "Ο εσωτερικός αισθητήρας του {name} χάθηκε, οπότε το SAT ρυθμίζει με βάση το {source} και στο μεταξύ δεν μαθαίνει τίποτα. Οι θερμοστάτες στα σώματα μετρούν υψηλότερα, άρα ο χώρος μπορεί να μείνει πιο κρύος από τον στόχο. Ελέγξτε τον αισθητήρα. Το SAT επιστρέφει σε αυτόν μόνο του."
+    },
+    "missing_boiler": {
+      "title": "Η πύλη του λέβητα δεν είναι προσβάσιμη",
+      "description": "Το SAT δεν έχει λάβει τίποτα από την πύλη του λέβητα του {name} για περισσότερα από 10 λεπτά με ενεργή θέρμανση, οπότε σταμάτησε να στέλνει εντολές και προσπαθεί να απελευθερώσει τον λέβητα. Ελέγξτε την πύλη και τον MQTT broker. Το SAT επαναφέρει τον έλεγχο όταν επιστρέψει η πύλη."
     }
   },
   "entity": {

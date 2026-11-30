@@ -305,6 +305,7 @@ class Runtime(OperationalMachine):
         try:
             mono, wall = monotonic(), time()
             if (self.c.hvac_mode == HVACMode.HEAT and not self.tripped
+                    and not getattr(self.c, '_handover_complete', False)
                     and self.ports.permission(self.settings['enabled_entity']) is True
                     and abs((wall-self.last_wall)-(mono-self.last_mono)) <= 5):
                 # This is historical ON evidence, not a live 90s permission.
@@ -449,7 +450,7 @@ class Runtime(OperationalMachine):
         self.save_reports()
         async with asyncio.timeout(self.c._mode_timeout):
             async with self.c._mode_lock:
-                await self.c._async_shutdown()
+                await self.c._async_lifecycle_shutdown(self.c._hvac_mode == HVACMode.HEAT)
         await self.save_dhw_checkpoint()
 
     @callback

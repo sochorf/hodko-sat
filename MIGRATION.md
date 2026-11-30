@@ -1,3 +1,48 @@
+# Current procedure: 5.0.0.3 → 5.1.0.1, first at 55 °C
+
+Prepared 30 November 2026; local candidate only. Nothing below authorizes a live
+installation. User commits, then final publication review/explicit publication,
+then separately agreed installation. Marketplace remains the sole SAT owner.
+
+1. Verify the final committed tree, all 168 component files, disabled publication
+   gate until review, successful hosted CI after publication and source-archive
+   equality. Preserve the published .3 tag `0422d0d` and download its return archive.
+2. Before installation take a fresh full HA backup including database and add-ons;
+   verify complete/readable copies. Record active/shadow entries and report-cache
+   provenance, 55°C in SAT/shadow/OTGW, correction5, curve and all safety timings,
+   TUV allowed/armed and Spook disabled. Do not erase entries or edit cache ages.
+3. Install only via the existing sochorf/hodko-sat Marketplace entry. Verify the
+   complete committed component inventory before one agreed HA restart. Keep
+   `hodko_boiler_handover=disabled`. Do not activate native SAT5 room PID.
+4. After restart verify 5.1.0.1; version10 active/shadow identities and saved
+   settings; automatic HEAT at active season; original PI/HR timestamps and
+   fresh startup OFF/CS10/MM/ON/CS evidence. One eligible zone with demand suffices.
+   Require advancing decision sequence, no fault, CS<=55, CH enable/status and
+   flame separately. Compare new NoACK with boot and CS transport counters.
+5. Observe 30–45min under demand, CS keepalive/confirmation deadlines, lack of
+   repeated OFF/CS10, and room temperatures. Evaluate a natural DHW cycle and
+   return when it occurs; do not provoke it or claim restart-checkpoint testing
+   if no restart intersected TUV. Keep heating and automatic DHW active.
+6. Only after this acceptance consider a separately authorized 65 °C transition:
+   use the existing stop/confirmation options flow, synchronize SAT/shadow and
+   verify OTGW SH, choose reviewed margin5/guard70 and unchanged DHW80/window900.
+   Correction8 is separate tuning; do not combine a curve shift implicitly.
+
+## Immediate return to 5.0.0.3
+
+If startup/control acceptance fails, diagnose the concrete block before repeated
+restarts. With separate authorization use the same Marketplace repository to
+redownload .3 and one agreed restart; do not uninstall SAT/shadow. At the initial
+55°C/disabled-handover stage no parameter migration is needed. After a future65
+pilot, **restore SAT/shadow/OTGW55, margin10 and correction5 and disable handover
+before downgrading**: .3 rejects limits above60 and cannot support the new option.
+Verify all 161 .3 component bytes, unchanged entries and original-time reports,
+automatic HEAT, new ACKs and real heating. An incomplete install needs complete
+file verification/restoration before restart. A full backup remains the last
+resort; its restoration is not exercised by an offline Marketplace transaction.
+
+## Historical .3 procedure (superseded for the new candidate)
+
 # Controlled update and return — 5.0.0.2 ↔ 5.0.0.3
 
 Preparation only. Publication is not authorization to install, restart or change
@@ -99,7 +144,7 @@ all 271 tracked files; artifact details are in [PUBLISHING.md](PUBLISHING.md).
 This is not a live full-backup restore or proof that .2 avoids hot-water waiting.
 
 After explicit rollback approval, reinstall **5.0.0.2** through the same
-Marketplace repository and perform the agreed restart. Verify all161 exact files,
+Marketplace repository and perform the agreed restart. Verify all 161 exact files,
 unchanged version10 entries, PI/HR timestamps, saved55°C, TUV and disabled Spook.
 The .2 code ignores the new optional checkpoint. Do not copy it into telemetry or
 command-confirmation caches. Return uses the previous normal water guard, so it

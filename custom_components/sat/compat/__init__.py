@@ -48,6 +48,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
             raise
         return True
 
+    from ..handover import handover_mode
+    handover_mode(entry.options, entry.data.get(CONF_MODE))
+
     # Make sure we have our default domain property
     hass.data.setdefault(DOMAIN, {})
 

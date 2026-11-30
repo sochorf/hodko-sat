@@ -826,6 +826,7 @@ class SatOptionsFlowHandler(config_entries.OptionsFlow):
         schema_entries.append((vol.Required(CONF_SENSOR_MAX_VALUE_AGE, default=options[CONF_SENSOR_MAX_VALUE_AGE]), selector.TimeSelector()))
 
         schema_entries.append((vol.Required(CONF_WINDOW_MINIMUM_OPEN_TIME, default=options[CONF_WINDOW_MINIMUM_OPEN_TIME]), selector.TimeSelector()))
+        schema_entries.append((vol.Required(CONF_WINDOW_MINIMUM_CLOSED_TIME, default=options[CONF_WINDOW_MINIMUM_CLOSED_TIME]), selector.TimeSelector()))
         schema_entries.append((
             vol.Required(CONF_FROST_PROTECTION_TEMPERATURE, default=options[CONF_FROST_PROTECTION_TEMPERATURE]),
             selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=10, step=0.5, unit_of_measurement="°C")),
@@ -925,6 +926,15 @@ class SatOptionsFlowHandler(config_entries.OptionsFlow):
         ))
 
         schema: dict[Marker, Any] = {key: value for key, value in schema_entries}
+
+        from .handover import CONF_HANDOVER, Handover
+        if self._config_entry.data.get("mode") in ("mqtt_opentherm", "serial"):
+            key = vol.Optional(CONF_HANDOVER, default=options.get(CONF_HANDOVER, Handover.DISABLED))
+            choice = selector.SelectSelector(selector.SelectSelectorConfig(options=[
+                {"value": Handover.DISABLED, "label": "Disabled — stop CH"},
+                {"value": Handover.WALL_THERMOSTAT, "label": "Installed wall thermostat (OTGW)"},
+            ]))
+            schema[key] = choice
 
         return self.async_show_form(
             step_id="advanced",

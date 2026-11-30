@@ -149,7 +149,7 @@ def test_shadow_supports_55_without_changing_default_or_writing():
     result=ready(o)
     assert result['status']=='heat' and result['proposed_water']<=55 and result['writes'] is False
     with pytest.raises(ValueError):
-        Observer(MEMBERS,'binary_sensor.global',1000,Policy(maximum_water=61))
+        Observer(MEMBERS,'binary_sensor.global',1000,Policy(maximum_water=66))
     assert observer().policy.maximum_water==50
 
 

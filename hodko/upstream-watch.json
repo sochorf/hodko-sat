@@ -1,7 +1,7 @@
 {
   "target": "sochorf/hodko-sat",
   "target_branch": "codex/hodko-sat",
-  "reviewed_upstream_commit": "a23f3d6a0150986d769ebd5b484d5c2209aae30d",
+  "reviewed_upstream_commit": "9c2fad9a7cdb0bf03b58fd0de4b873599e00b541",
   "release_since": "2026-11-21T12:42:41Z",
   "initial_state": {
     "schema": 1,

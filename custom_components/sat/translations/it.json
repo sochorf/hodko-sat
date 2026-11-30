@@ -5,29 +5,27 @@
       "reconfigure_successful": "Il gateway è stato riconfigurato."
     },
     "error": {
+      "invalid_device": "Questo è un dispositivo non valido.",
       "connection": "Impossibile connettersi al gateway.",
+      "rooms_required": "Senza sensore interno è necessaria almeno una stanza, poiché le stanze sono allora l’unica fonte di richiesta di calore.",
       "mqtt_component": "Il componente MQTT non è disponibile.",
       "unable_to_calibrate": "Il processo di calibrazione ha incontrato un problema e non è stato completato con successo. Si prega di assicurarsi che il sistema di riscaldamento funzioni correttamente e che tutti i sensori richiesti siano connessi e funzionanti correttamente.\n\nSe continui a riscontrare problemi con la calibrazione, considera di contattarci per ulteriore assistenza. Ci scusiamo per eventuali inconvenienti causati.",
-      "invalid_device": "Questo è un dispositivo non valido.",
-      "rooms_required": "Senza sensore interno è necessaria almeno una stanza, poiché le stanze sono allora l’unica fonte di richiesta di calore."
-    },
-    "progress": {
-      "calibration": "Calibrazione e ricerca del valore di protezione dal superamento in corso...\n\nSi prega di attendere mentre ottimizziamo il tuo sistema di riscaldamento. Questo processo può richiedere circa 20 minuti."
+      "invalid_shadow_settings": "Invalid shadow settings."
     },
     "step": {
       "areas": {
         "data": {
+          "thermostat": "Termostato",
           "main_climates": "Primari",
-          "secondary_climates": "Stanze",
-          "thermostat": "Termostato"
+          "secondary_climates": "Stanze"
         },
-        "description": "Impostazioni relative ai climi, alle stanze multiple e al controllo della temperatura. I climi primari sono nella stessa stanza del sensore interno e le stanze hanno le loro temperature obiettivo separate dal sistema.",
-        "title": "Aree",
         "data_description": {
           "thermostat": "Termostato esistente opzionale per sincronizzare i setpoint.",
           "main_climates": "Radiatori nella stessa stanza del sensore interno.",
           "secondary_climates": "Stanze con le proprie temperature target. Obbligatorio quando non è configurato un sensore interno."
-        }
+        },
+        "description": "Impostazioni relative ai climi, alle stanze multiple e al controllo della temperatura. I climi primari sono nella stessa stanza del sensore interno e le stanze hanno le loro temperature obiettivo separate dal sistema.",
+        "title": "Aree"
       },
       "automatic_gains": {
         "data": {
@@ -36,42 +34,25 @@
         "description": "Questa funzionalità regola dinamicamente i parametri di controllo del tuo sistema di riscaldamento, ottimizzando il controllo della temperatura per un maggiore comfort e efficienza energetica. Attivare questa opzione consente al SAT di adattarsi continuamente e di perfezionare le impostazioni di riscaldamento in base alle condizioni ambientali. Ciò aiuta a mantenere un ambiente stabile e confortevole senza interventi manuali.\n\nNota: Se scegli di non abilitare i guadagni automatici, dovrai inserire manualmente i valori PID per un controllo preciso della temperatura. Assicurati di avere valori PID accurati per il tuo specifico sistema di riscaldamento per ottenere prestazioni ottimali.",
         "title": "Guadagni Automatici"
       },
-      "calibrate_system": {
-        "description": "Ottimizza il tuo sistema di riscaldamento determinando automaticamente i valori PID ottimali per la tua configurazione. Quando selezioni Guadagni Automatici, si prega di notare che il sistema passerà attraverso un processo di calibrazione che potrebbe richiedere circa 20 minuti per completarsi.\n\nI Guadagni Automatici sono raccomandati per la maggior parte degli utenti in quanto semplificano il processo di configurazione e garantiscono prestazioni ottimali. Tuttavia, se sei familiare con il controllo PID e preferisci impostare manualmente i valori, puoi scegliere di non attivare i Guadagni Automatici.\n\nSi prega di notare che scegliere di non attivare i Guadagni Automatici richiede una buona conoscenza del controllo PID e potrebbe richiedere ulteriori regolazioni manuali per ottenere prestazioni ottimali.",
-        "menu_options": {
-          "calibrate": "Calibra e determina il tuo valore di protezione dal superamento (circa 20 min).",
-          "overshoot_protection": "Inserisci manualmente il valore di protezione dal superamento.",
-          "pid_controller": "Inserisci manualmente i valori PID (non raccomandato)."
-        },
-        "title": "Calibra Sistema"
-      },
-      "calibrated": {
-        "description": "Il processo di calibrazione è stato completato con successo.\n\nCongratulazioni! Il tuo Smart Autotune Thermostat (SAT) è stato calibrato per ottimizzare le prestazioni di riscaldamento del tuo sistema. Durante il processo di calibrazione, il SAT ha analizzato attentamente le caratteristiche di riscaldamento e determinato il valore appropriato di protezione dal superamento per garantire un controllo preciso della temperatura.\n\nValore di Protezione dal Superamento: {minimum_setpoint} °C\n\nQuesto valore rappresenta la quantità massima di superamento consentita durante il processo di riscaldamento. Il SAT monitorerà attivamente e regolerà il riscaldamento per evitare un superamento eccessivo, mantenendo così un'esperienza di riscaldamento confortevole ed efficiente nella tua casa.\n\nSi prega di notare che il valore di protezione dal superamento può variare a seconda delle caratteristiche specifiche del tuo sistema di riscaldamento e dei fattori ambientali. È stato affinato per fornire prestazioni ottimali in base ai risultati della calibrazione.",
-        "menu_options": {
-          "calibrate": "Riprova la calibrazione",
-          "finish": "Continua con la calibrazione attuale"
-        },
-        "title": "Calibrazione Completata"
-      },
       "heating_system": {
         "data": {
           "heating_system": "Sistema"
         },
-        "description": "Selezionare il tipo corretto di sistema di riscaldamento è importante affinché il SAT possa controllare accuratamente la temperatura e ottimizzare le prestazioni. Scegli l'opzione che corrisponde alla tua configurazione per garantire una regolazione appropriata della temperatura in tutta la tua casa.",
-        "title": "Sistema di Riscaldamento",
         "data_description": {
           "heating_system": "Scegli il sistema che corrisponde ai tuoi terminali di calore."
-        }
+        },
+        "description": "Selezionare il tipo corretto di sistema di riscaldamento è importante affinché il SAT possa controllare accuratamente la temperatura e ottimizzare le prestazioni. Scegli l'opzione che corrisponde alla tua configurazione per garantire una regolazione appropriata della temperatura in tutta la tua casa.",
+        "title": "Sistema di Riscaldamento"
       },
       "mosquitto": {
         "description": "Seleziona il tipo di gateway così SAT sa quali topic MQTT usare.",
         "data": {
           "mode": "Modalità"
         },
-        "title": "Configurazione MQTT",
         "data_description": {
           "mode": "Scegli il tipo di gateway così SAT conosce il formato del topic MQTT atteso."
-        }
+        },
+        "title": "Configurazione MQTT"
       },
       "mosquitto_opentherm": {
         "description": "Inserisci il topic MQTT di base (es. {example_otgw_topic}) e l'identificativo del dispositivo.",
@@ -80,12 +61,12 @@
           "mqtt_topic": "Argomento MQTT",
           "device": "ID del dispositivo"
         },
-        "title": "Configurazione del Gateway OpenTherm",
         "data_description": {
           "name": "Nome visualizzato in Home Assistant.",
           "mqtt_topic": "Topic base usato dal gateway (es. OTGW/ o OTGW/ABCDEF).",
           "device": "Identificatore del gateway (spesso l’ID OTGW)."
-        }
+        },
+        "title": "Configurazione del Gateway OpenTherm"
       },
       "mosquitto_ems": {
         "description": "Inserisci il topic MQTT di base (es. {example_ems_topic}).",
@@ -93,92 +74,11 @@
           "name": "Nome",
           "mqtt_topic": "Argomento MQTT"
         },
-        "title": "Configurazione del Gateway EMS-ESP",
         "data_description": {
           "name": "Nome visualizzato in Home Assistant.",
           "mqtt_topic": "Topic base usato da EMS-ESP (es. ems-esp/)."
-        }
-      },
-      "overshoot_protection": {
-        "data": {
-          "minimum_setpoint": "Valore"
         },
-        "description": "Fornendo il valore di protezione dal superamento, il SAT regolerà di conseguenza i parametri di controllo per mantenere un ambiente di riscaldamento stabile e confortevole. Questa configurazione manuale ti consente di affinare il sistema in base alla tua configurazione specifica.\n\nNota: Se non sei sicuro del valore di protezione dal superamento o non hai eseguito il processo di calibrazione, si raccomanda di annullare la configurazione e procedere con il processo di calibrazione per consentire al SAT di determinare automaticamente il valore per prestazioni ottimali.",
-        "title": "Protezione dal Superamento"
-      },
-      "pid_controller": {
-        "data": {
-          "derivative": "Derivativo (kD)",
-          "integral": "Integrale (kI)",
-          "proportional": "Proporzionale (kP)"
-        },
-        "description": "Configura manualmente i guadagni proporzionale, integrale e derivativo per affinare il tuo sistema di riscaldamento. Utilizza questa opzione se preferisci avere il pieno controllo sui parametri del controller PID. Regola i guadagni in base alle caratteristiche specifiche del tuo sistema di riscaldamento e alle tue preferenze.",
-        "title": "Configura manualmente il controller PID."
-      },
-      "sensors": {
-        "data": {
-          "humidity_sensor_entity_id": "Entità Sensore Umidità",
-          "inside_sensor_entity_id": "Entità Sensore Interno",
-          "outside_sensor_entity_id": "Entità Sensore Esterno",
-          "wind_sensor_entity_id": "Entità Sensore Vento"
-        },
-        "description": "Seleziona il sensore interno, il/i sensore/i esterno/i, un sensore di umidità opzionale e sensori di vento opzionali. Il sensore interno è opzionale quando usi solo le stanze.",
-        "title": "Configura sensori",
-        "data_description": {
-          "inside_sensor_entity_id": "Sensore principale della temperatura interna. Lascia vuoto quando ogni stanza riscaldata ha la propria entità climate; SAT segue allora solo le stanze e non crea un termostato proprio.",
-          "outside_sensor_entity_id": "Sensore esterno o entità meteo (selezione multipla possibile).",
-          "humidity_sensor_entity_id": "Sensore di umidità opzionale.",
-          "wind_sensor_entity_id": "Sensore di velocità del vento o entità meteo opzionale (selezione multipla possibile). Scegli la velocità media del vento, non le raffiche. Se lasciato vuoto, viene usata la velocità del vento di un'entità meteo tra i sensori esterni."
-        }
-      },
-      "serial": {
-        "data": {
-          "device": "URL",
-          "name": "Nome"
-        },
-        "description": "Inserisci un nome e un URL socket (es. {example_socket}).",
-        "title": "Gateway OpenTherm (SERIALE)",
-        "data_description": {
-          "name": "Nome visualizzato in Home Assistant.",
-          "device": "URL socket, es. socket://otgw.local:25238."
-        }
-      },
-      "simulator": {
-        "data": {
-          "maximum_setpoint": "Setpoint Massimo",
-          "minimum_setpoint": "Setpoint Minimo",
-          "name": "Nome",
-          "simulated_cooling": "Raffreddamento Simulato",
-          "simulated_heating": "Riscaldamento Simulato",
-          "simulated_warming_up": "Riscaldamento Simulato"
-        },
-        "description": "Questo gateway ti consente di simulare una caldaia per scopi di test e dimostrazione. Si prega di fornire le seguenti informazioni per configurare il simulatore.\n\nNota: Il Gateway Simulatore è destinato solo a scopi di test e dimostrazione e non dovrebbe essere utilizzato in ambienti di produzione.",
-        "title": "Gateway Simulato (AVANZATO)"
-      },
-      "switch": {
-        "data": {
-          "device": "Entità",
-          "minimum_setpoint": "Impostazione della Temperatura",
-          "name": "Nome"
-        },
-        "description": "Scegli l'entità di controllo e imposta la temperatura. Per caldaie ad acqua calda usa la temperatura della caldaia; per riscaldamento elettrico usa 100.",
-        "title": "Termostato PID con Modulazione di Larghezza di Impulso (ON/OFF)",
-        "data_description": {
-          "name": "Nome visualizzato in Home Assistant.",
-          "device": "Interruttore, valvola o input_boolean usato per controllare il riscaldamento.",
-          "minimum_setpoint": "Temperatura caldaia per sistemi ad acqua calda; usa 100 per riscaldamento elettrico."
-        }
-      },
-      "user": {
-        "description": "SAT è un termostato intelligente in grado di auto-regolarsi per ottimizzare il controllo della temperatura. Seleziona la modalità che corrisponde al tuo sistema di riscaldamento.",
-        "menu_options": {
-          "mosquitto": "Gateway MQTT (OpenTherm, EMS-ESP, altri)",
-          "serial": "Gateway seriale (es. OpenTherm)",
-          "esphome": "ESPHome (Servizi e sensori di sistema)",
-          "simulator": "Gateway simulato (Solo per sviluppatori)",
-          "switch": "Termostato PID (Modalità Modulazione di Larghezza di Impulso Acceso/Spento)"
-        },
-        "title": "Smart Autotune Thermostat (SAT)"
+        "title": "Configurazione del Gateway EMS-ESP"
       },
       "mosquitto_otthing": {
         "description": "Inserisci il topic di base senza /state (es. {example_otthing_topic}).",
@@ -204,12 +104,121 @@
         },
         "title": "Configurazione ESPHome"
       },
+      "pid_controller": {
+        "data": {
+          "derivative": "Derivativo (kD)",
+          "integral": "Integrale (kI)",
+          "proportional": "Proporzionale (kP)"
+        },
+        "description": "Configura manualmente i guadagni proporzionale, integrale e derivativo per affinare il tuo sistema di riscaldamento. Utilizza questa opzione se preferisci avere il pieno controllo sui parametri del controller PID. Regola i guadagni in base alle caratteristiche specifiche del tuo sistema di riscaldamento e alle tue preferenze.",
+        "title": "Configura manualmente il controller PID."
+      },
+      "sensors": {
+        "data": {
+          "humidity_sensor_entity_id": "Entità Sensore Umidità",
+          "inside_sensor_entity_id": "Entità Sensore Interno",
+          "outside_sensor_entity_id": "Entità Sensore Esterno",
+          "wind_sensor_entity_id": "Entità Sensore Vento"
+        },
+        "data_description": {
+          "inside_sensor_entity_id": "Sensore principale della temperatura interna. Lascia vuoto quando ogni stanza riscaldata ha la propria entità climate; SAT segue allora solo le stanze e non crea un termostato proprio.",
+          "outside_sensor_entity_id": "Sensore esterno o entità meteo (selezione multipla possibile).",
+          "humidity_sensor_entity_id": "Sensore di umidità opzionale.",
+          "wind_sensor_entity_id": "Sensore di velocità del vento o entità meteo opzionale (selezione multipla possibile). Scegli la velocità media del vento, non le raffiche. Se lasciato vuoto, viene usata la velocità del vento di un'entità meteo tra i sensori esterni."
+        },
+        "description": "Seleziona il sensore interno, il/i sensore/i esterno/i, un sensore di umidità opzionale e sensori di vento opzionali. Il sensore interno è opzionale quando usi solo le stanze.",
+        "title": "Configura sensori"
+      },
+      "serial": {
+        "data": {
+          "device": "URL",
+          "name": "Nome"
+        },
+        "data_description": {
+          "name": "Nome visualizzato in Home Assistant.",
+          "device": "URL socket, es. {example_socket}."
+        },
+        "description": "Inserisci un nome e un URL socket (es. {example_socket}).",
+        "title": "Gateway OpenTherm (SERIALE)"
+      },
+      "simulator": {
+        "data": {
+          "maximum_setpoint": "Setpoint Massimo",
+          "minimum_setpoint": "Setpoint Minimo",
+          "name": "Nome",
+          "simulated_cooling": "Raffreddamento Simulato",
+          "simulated_heating": "Riscaldamento Simulato",
+          "simulated_warming_up": "Riscaldamento Simulato"
+        },
+        "description": "Questo gateway ti consente di simulare una caldaia per scopi di test e dimostrazione. Si prega di fornire le seguenti informazioni per configurare il simulatore.\n\nNota: Il Gateway Simulatore è destinato solo a scopi di test e dimostrazione e non dovrebbe essere utilizzato in ambienti di produzione.",
+        "title": "Gateway Simulato (AVANZATO)"
+      },
+      "switch": {
+        "data": {
+          "device": "Entità",
+          "minimum_setpoint": "Impostazione della Temperatura",
+          "name": "Nome"
+        },
+        "data_description": {
+          "name": "Nome visualizzato in Home Assistant.",
+          "device": "Interruttore, valvola o input_boolean usato per controllare il riscaldamento.",
+          "minimum_setpoint": "Temperatura caldaia per sistemi ad acqua calda; usa 100 per riscaldamento elettrico."
+        },
+        "description": "Scegli l'entità di controllo e imposta la temperatura. Per caldaie ad acqua calda usa la temperatura della caldaia; per riscaldamento elettrico usa 100.",
+        "title": "Termostato PID con Modulazione di Larghezza di Impulso (ON/OFF)"
+      },
+      "user": {
+        "description": "SAT è un termostato intelligente in grado di auto-regolarsi per ottimizzare il controllo della temperatura. Seleziona la modalità che corrisponde al tuo sistema di riscaldamento.",
+        "menu_options": {
+          "mosquitto": "Gateway MQTT (OpenTherm, EMS-ESP, altri)",
+          "serial": "Gateway seriale (es. OpenTherm)",
+          "esphome": "ESPHome (Servizi e sensori di sistema)",
+          "simulator": "Gateway simulato (Solo per sviluppatori)",
+          "switch": "Termostato PID (Modalità Modulazione di Larghezza di Impulso Acceso/Spento)",
+          "ally_shadow": "Ally PI/HR – read-only shadow"
+        },
+        "title": "Smart Autotune Thermostat (SAT)"
+      },
       "manufacturer": {
         "description": "Abbiamo tentato di identificare il produttore più adatto al tuo sistema di riscaldamento in base al tipo di gateway e alle informazioni del dispositivo. Se non corrisponde alla tua configurazione, puoi selezionare un produttore diverso dall’elenco.",
         "data": {
           "manufacturer": "Produttore"
         }
+      },
+      "calibrate_system": {
+        "description": "Ottimizza il tuo sistema di riscaldamento determinando automaticamente i valori PID ottimali per la tua configurazione. Quando selezioni Guadagni Automatici, si prega di notare che il sistema passerà attraverso un processo di calibrazione che potrebbe richiedere circa 20 minuti per completarsi.\n\nI Guadagni Automatici sono raccomandati per la maggior parte degli utenti in quanto semplificano il processo di configurazione e garantiscono prestazioni ottimali. Tuttavia, se sei familiare con il controllo PID e preferisci impostare manualmente i valori, puoi scegliere di non attivare i Guadagni Automatici.\n\nSi prega di notare che scegliere di non attivare i Guadagni Automatici richiede una buona conoscenza del controllo PID e potrebbe richiedere ulteriori regolazioni manuali per ottenere prestazioni ottimali.",
+        "menu_options": {
+          "calibrate": "Calibra e determina il tuo valore di protezione dal superamento (circa 20 min).",
+          "overshoot_protection": "Inserisci manualmente il valore di protezione dal superamento.",
+          "pid_controller": "Inserisci manualmente i valori PID (non raccomandato)."
+        },
+        "title": "Calibra Sistema"
+      },
+      "calibrated": {
+        "description": "Il processo di calibrazione è stato completato con successo.\n\nCongratulazioni! Il tuo Smart Autotune Thermostat (SAT) è stato calibrato per ottimizzare le prestazioni di riscaldamento del tuo sistema. Durante il processo di calibrazione, il SAT ha analizzato attentamente le caratteristiche di riscaldamento e determinato il valore appropriato di protezione dal superamento per garantire un controllo preciso della temperatura.\n\nValore di Protezione dal Superamento: {minimum_setpoint} °C\n\nQuesto valore rappresenta la quantità massima di superamento consentita durante il processo di riscaldamento. Il SAT monitorerà attivamente e regolerà il riscaldamento per evitare un superamento eccessivo, mantenendo così un'esperienza di riscaldamento confortevole ed efficiente nella tua casa.\n\nSi prega di notare che il valore di protezione dal superamento può variare a seconda delle caratteristiche specifiche del tuo sistema di riscaldamento e dei fattori ambientali. È stato affinato per fornire prestazioni ottimali in base ai risultati della calibrazione.",
+        "menu_options": {
+          "calibrate": "Riprova la calibrazione",
+          "finish": "Continua con la calibrazione attuale"
+        },
+        "title": "Calibrazione Completata"
+      },
+      "overshoot_protection": {
+        "data": {
+          "minimum_setpoint": "Valore"
+        },
+        "description": "Fornendo il valore di protezione dal superamento, il SAT regolerà di conseguenza i parametri di controllo per mantenere un ambiente di riscaldamento stabile e confortevole. Questa configurazione manuale ti consente di affinare il sistema in base alla tua configurazione specifica.\n\nNota: Se non sei sicuro del valore di protezione dal superamento o non hai eseguito il processo di calibrazione, si raccomanda di annullare la configurazione e procedere con il processo di calibrazione per consentire al SAT di determinare automaticamente il valore per prestazioni ottimali.",
+        "title": "Protezione dal Superamento"
+      },
+      "ally_shadow": {
+        "title": "Ally PI/HR – shadow",
+        "description": "Observe only. No boiler commands. Paste the reviewed JSON settings.",
+        "data": {
+          "settings": "JSON settings"
+        }
       }
+    },
+    "progress": {
+      "calibration": "Calibrazione e ricerca del valore di protezione dal superamento in corso...\n\nSi prega di attendere mentre ottimizziamo il tuo sistema di riscaldamento. Questo processo può richiedere circa 20 minuti."
     }
   },
   "options": {
@@ -218,82 +227,85 @@
         "data": {
           "error_monitoring": "Abilita monitoraggio errori",
           "climate_valve_offset": "Offset della Valvola Climatica",
-          "dynamic_minimum_setpoint": "Setpoint Minimo Dinamico (Sperimentale)",
-          "force_pulse_width_modulation": "Forzare la Modulazione di Larghezza di Impulso ",
+          "flame_off_setpoint_offset_celsius": "Offset setpoint a fiamma spenta",
+          "force_pulse_width_modulation": "Forzare la Modulazione di Larghezza di Impulso",
           "maximum_consumption": "Consumo Massimo",
           "maximum_relative_modulation": "Modulazione Relativa Massima",
           "minimum_consumption": "Consumo Minimo",
-          "sample_time": "Tempo di Campionamento",
-          "simulation": "Simulazione",
-          "target_temperature_step": "Passo della Temperatura Target",
-          "thermal_comfort": "Comfort Termico",
+          "modulation_suppression_delay_seconds": "Ritardo soppressione della modulazione",
           "modulation_suppression_offset_celsius": "Offset della soppressione di modulazione",
           "flow_setpoint_offset_celsius": "Offset del setpoint di mandata",
           "minimum_boiler_pressure": "Pressione minima della caldaia",
           "maximum_boiler_pressure": "Pressione massima della caldaia",
           "maximum_pressure_drop_rate": "Calo di pressione massimo all'ora",
           "pressure_max_value_age": "Età massima del valore di pressione",
+          "simulation": "Simulazione",
           "solar_gain_compensation": "Compensazione guadagno solare",
           "solar_gain_freeze_integral": "Blocca l'integrale durante guadagno solare",
           "solar_gain_min_elevation": "Elevazione solare minima",
           "solar_gain_min_rise_per_hour": "Aumento interno minimo per guadagno solare",
           "solar_gain_setpoint_offset_celsius": "Offset setpoint per guadagno solare",
-          "flame_off_setpoint_offset_celsius": "Offset setpoint a fiamma spenta",
-          "modulation_suppression_delay_seconds": "Ritardo soppressione della modulazione"
+          "target_temperature_step": "Passo della Temperatura Target",
+          "thermal_comfort": "Comfort Termico",
+          "dynamic_minimum_setpoint": "Setpoint Minimo Dinamico (Sperimentale)",
+          "sample_time": "Tempo di Campionamento",
+          "hodko_boiler_handover": "Boiler handover when SAT releases control (optional)"
         },
         "data_description": {
           "climate_valve_offset": "Differenza di temperatura (target vs attuale) per considerare una valvola aperta.",
-          "dynamic_minimum_setpoint": "Attiva la regolazione dinamica del punto di impostazione minimo in base alla temperatura di ritorno della caldaia, che aiuta anche a identificare se delle valvole sono chiuse.",
+          "flame_off_setpoint_offset_celsius": "Con fiamma spenta, mantiene un setpoint temporaneo a ritorno + offset (solo Modulazione di Larghezza di Impulso).",
           "maximum_consumption": "Consumo di gas alla modulazione massima, usato per stimare i consumi.",
           "maximum_relative_modulation": "Limita la percentuale di modulazione della caldaia (0–100) per ridurre la potenza massima.",
           "minimum_consumption": "Consumo di gas alla modulazione minima, usato per stimare i consumi.",
-          "sample_time": "L'intervallo di tempo minimo tra gli aggiornamenti del controllore PID.",
-          "target_temperature_step": "Passo di regolazione della temperatura target nell'interfaccia.",
-          "thermal_comfort": "Abilitare l'uso dell Indice di Simmer per l'aggiustamento del comfort termico.",
-          "solar_gain_compensation": "Riduce il calore richiesto quando la temperatura interna aumenta rapidamente per probabile irraggiamento solare.",
-          "solar_gain_freeze_integral": "Evita il wind-up del termine integrale mentre la compensazione del guadagno solare è attiva.",
-          "solar_gain_min_elevation": "Elevazione solare minima (gradi) necessaria prima che il rilevamento del guadagno solare possa attivarsi.",
-          "solar_gain_min_rise_per_hour": "Tasso minimo di aumento della temperatura interna per rilevare il guadagno solare (°C/h).",
-          "solar_gain_setpoint_offset_celsius": "Riduzione temporanea del setpoint richiesto mentre il guadagno solare è attivo.",
-          "simulation": "Abilita la modalità simulazione (non vengono inviati comandi reali alla caldaia).",
-          "error_monitoring": "Invia gli errori relativi a SAT a Sentry per aiutare la diagnosi.",
-          "force_pulse_width_modulation": "Forza la Modulazione di Larghezza di Impulso anche quando è disponibile la modulazione (utile per controllo a relè).",
-          "flame_off_setpoint_offset_celsius": "Con fiamma spenta, mantiene un setpoint temporaneo a ritorno + offset (solo Modulazione di Larghezza di Impulso).",
           "modulation_suppression_delay_seconds": "Tempo dopo l'accensione della fiamma prima della soppressione (solo Modulazione di Larghezza di Impulso).",
           "modulation_suppression_offset_celsius": "Riduzione del setpoint di mandata durante la soppressione (solo Modulazione di Larghezza di Impulso).",
           "flow_setpoint_offset_celsius": "Scarto minimo sotto la temperatura della caldaia durante il limite del setpoint (modalità continua).",
           "minimum_boiler_pressure": "Soglia di pressione inferiore per il rilevamento dello stato (bar).",
           "maximum_boiler_pressure": "Soglia di pressione superiore per il rilevamento dello stato (bar).",
           "maximum_pressure_drop_rate": "Calo di pressione massimo consentito prima di segnalare un problema (bar/h).",
-          "pressure_max_value_age": "Età massima di una lettura della pressione prima di segnalare un problema."
+          "pressure_max_value_age": "Età massima di una lettura della pressione prima di segnalare un problema.",
+          "solar_gain_compensation": "Riduce il calore richiesto quando la temperatura interna aumenta rapidamente per probabile irraggiamento solare.",
+          "solar_gain_freeze_integral": "Evita il wind-up del termine integrale mentre la compensazione del guadagno solare è attiva.",
+          "solar_gain_min_elevation": "Elevazione solare minima (gradi) necessaria prima che il rilevamento del guadagno solare possa attivarsi.",
+          "solar_gain_min_rise_per_hour": "Tasso minimo di aumento della temperatura interna per rilevare il guadagno solare (°C/h).",
+          "solar_gain_setpoint_offset_celsius": "Riduzione temporanea del setpoint richiesto mentre il guadagno solare è attivo.",
+          "target_temperature_step": "Passo di regolazione della temperatura target nell'interfaccia.",
+          "thermal_comfort": "Abilitare l'uso dell Indice di Simmer per l'aggiustamento del comfort termico.",
+          "simulation": "Abilita la modalità simulazione (non vengono inviati comandi reali alla caldaia).",
+          "error_monitoring": "Invia gli errori relativi a SAT a Sentry per aiutare la diagnosi.",
+          "force_pulse_width_modulation": "Forza la Modulazione di Larghezza di Impulso anche quando è disponibile la modulazione (utile per controllo a relè).",
+          "dynamic_minimum_setpoint": "Attiva la regolazione dinamica del punto di impostazione minimo in base alla temperatura di ritorno della caldaia, che aiuta anche a identificare se delle valvole sono chiuse.",
+          "sample_time": "L'intervallo di tempo minimo tra gli aggiornamenti del controllore PID.",
+          "hodko_boiler_handover": "Default disabled. Requires a verified wall thermostat. Does not enable embedded OTGW SAT. PI/HR releases only on shutdown/unload with HEAT intent."
         },
         "title": "Avanzate"
       },
       "general": {
         "data": {
-          "automatic_gains_value": "Valore dei Guadagni Automatici",
           "derivative": "Derivata (kD)",
-          "derivative_time_weight": "Peso Temporale Derivato",
-          "duty_cycle": "Ciclo di Lavoro Massimo per la Modulazione di Larghezza di Impulso",
           "heating_curve_coefficient": "Coefficiente della Curva di Riscaldamento",
-          "heating_curve_version": "Versione della Curva di Riscaldamento",
           "integral": "Integrale (kI)",
           "maximum_setpoint": "Setpoint Massimo",
-          "pid_controller_version": "Versione del controllore PID",
           "proportional": "Proporzionale (kP)",
           "window_sensors": "Sensori Contatto",
-          "heating_mode": "Modalità riscaldamento"
+          "heating_mode": "Modalità riscaldamento",
+          "automatic_gains_value": "Valore dei Guadagni Automatici",
+          "derivative_time_weight": "Peso Temporale Derivato",
+          "duty_cycle": "Ciclo di Lavoro Massimo per la Modulazione di Larghezza di Impulso",
+          "heating_curve_version": "Versione della Curva di Riscaldamento",
+          "dynamic_minimum_setpoint_version": "Minimum Setpoint Controller Version",
+          "pid_controller_version": "Versione del controllore PID"
         },
         "data_description": {
-          "automatic_gains_value": "Il valore utilizzato per i guadagni automatici nel controllore PID.",
           "derivative": "Il termine derivato (kD) nel controllore PID, responsabile della mitigazione del superamento.",
-          "derivative_time_weight": "Un parametro per regolare l'influenza del termine derivato nel tempo, particolarmente utile per ridurre il sottoscavo durante la fase di riscaldamento quando il coefficiente della curva di riscaldamento è correttamente impostato.",
-          "duty_cycle": "Il ciclo di lavoro massimo per la Modulazione di Larghezza di Impulso (PWM), controllando i cicli di accensione/spegnimento della caldaia.",
           "heating_curve_coefficient": "Il coefficiente utilizzato per regolare la curva di riscaldamento.",
           "integral": "Il termine integrale (kI) nel controllore PID, responsabile della riduzione dell'errore in stato stazionario.",
           "maximum_setpoint": "La temperatura ottimale per un funzionamento efficiente della caldaia.",
           "proportional": "Il termine proporzionale (kP) nel controllore PID, responsabile della risposta immediata agli errori.",
-          "window_sensors": "Sensori di Contatto che attivano il sistema quando una finestra o una porta è aperta per un periodo di tempo."
+          "window_sensors": "Sensori di Contatto che attivano il sistema quando una finestra o una porta è aperta per un periodo di tempo.",
+          "automatic_gains_value": "Il valore utilizzato per i guadagni automatici nel controllore PID.",
+          "derivative_time_weight": "Un parametro per regolare l'influenza del termine derivato nel tempo, particolarmente utile per ridurre il sottoscavo durante la fase di riscaldamento quando il coefficiente della curva di riscaldamento è correttamente impostato.",
+          "duty_cycle": "Il ciclo di lavoro massimo per la Modulazione di Larghezza di Impulso (PWM), controllando i cicli di accensione/spegnimento della caldaia."
         },
         "description": "Impostazioni principali di controllo del riscaldamento (limiti, curva, sensori).",
         "title": "Generale"
@@ -304,7 +316,9 @@
           "general": "Generale",
           "presets": "Pre-impostazioni",
           "system_configuration": "Configurazione del Sistema",
-          "room_presets": "Preset per stanza"
+          "room_presets": "Preset per stanza",
+          "control_mode": "Řízení kotle: pokoj / PI/HR",
+          "operating_limits": "Water, demand correction and DHW recovery"
         }
       },
       "presets": {
@@ -326,22 +340,24 @@
       },
       "system_configuration": {
         "data": {
-          "automatic_duty_cycle": "Ciclo di lavoro automatico",
+          "cycles_per_hour": "Cicli per ora",
           "sync_climates_with_mode": "Sincronizza climi con la modalità",
-          "overshoot_protection": "Protezione dal Superamento (con PWM)",
           "sensor_max_value_age": "Età massima del valore del sensore di temperatura",
           "window_minimum_open_time": "Tempo minimo di apertura della finestra",
-          "cycles_per_hour": "Cicli per ora",
-          "frost_protection_temperature": "Temperatura di protezione antigelo"
+          "window_minimum_closed_time": "Tempo minimo di chiusura della finestra",
+          "frost_protection_temperature": "Temperatura di protezione antigelo",
+          "automatic_duty_cycle": "Ciclo di lavoro automatico",
+          "overshoot_protection": "Protezione dal Superamento (con PWM)"
         },
         "data_description": {
-          "automatic_duty_cycle": "Abilitare o disabilitare il ciclo di lavoro automatico per la Modulazione di Larghezza di Impulso (PWM).",
-          "overshoot_protection": "Abilitare la protezione dal superamento con la Modulazione di Larghezza di Impulso (PWM) per prevenire il superamento della temperatura della caldaia.",
+          "cycles_per_hour": "Il numero massimo di cicli per ora.",
           "sensor_max_value_age": "L'età massima del valore del sensore di temperatura prima di considerarlo stazionario.",
           "window_minimum_open_time": "Il tempo minimo che una finestra deve essere aperta prima che il sistema reagisca.",
-          "cycles_per_hour": "Il numero massimo di cicli per ora.",
+          "window_minimum_closed_time": "Il tempo minimo in cui tutte le finestre devono restare chiuse prima che il riscaldamento riprenda.",
           "sync_climates_with_mode": "Applica anche la modalità HVAC ai climi delle stanze quando cambia qui.",
-          "frost_protection_temperature": "Continua a riscaldare quando la stanza scende sotto questa temperatura, anche con il termostato spento. Impostare a 0 per disattivare."
+          "frost_protection_temperature": "Continua a riscaldare quando la stanza scende sotto questa temperatura, anche con il termostato spento. Impostare a 0 per disattivare.",
+          "automatic_duty_cycle": "Abilitare o disabilitare il ciclo di lavoro automatico per la Modulazione di Larghezza di Impulso (PWM).",
+          "overshoot_protection": "Abilitare la protezione dal superamento con la Modulazione di Larghezza di Impulso (PWM) per prevenire il superamento della temperatura della caldaia."
         },
         "description": "Comportamento di temporizzazione e sincronizzazione per cicli, sensori e modalità HVAC.",
         "title": "Configurazione del Sistema"
@@ -369,7 +385,63 @@
           "fixed": "I preset non cambiano mai la temperatura target di questa stanza.",
           "own": "Solo i preset selezionati usano la temperatura impostata sotto; gli altri seguono il preset della casa."
         }
+      },
+      "control_mode": {
+        "title": "Řízení kotle",
+        "description": "Změna stejné SAT integrace. PI/HR řídí kotel podle hlavic. Návrat obnoví uložený pokojový cíl. Oba režimy se po přechodu načtou vypnuté. TUV se nemění.",
+        "data": {
+          "control_mode": "Režim (room_pid = pokojový, ally_demand = hlavice)",
+          "settings": "Nastavení PI/HR (JSON; pro návrat se nepoužije)"
+        }
+      },
+      "control_mode_confirm": {
+        "title": "Potvrdit zastavení a změnu nastavení SAT",
+        "description": "Odesláním vypnete požadavek SAT na vytápění. Počkejte přibližně 30 sekund a odešlete znovu pro čerstvé potvrzení OTGW. Při chybě se režim nezmění, topení může zůstat vypnuté. TUV zůstává aktivní. Po úspěchu zkontrolujte načtení a vstupy; HEAT zapněte výslovně."
+      },
+      "operating_limits": {
+        "title": "Water, demand correction and DHW recovery",
+        "description": "Maximum updates both PI/HR and SAT caps (up to 65 °C). On reload SAT sends SH to OTGW; verify a new boiler limit report before HEAT. Normal guard = maximum + margin: 55 + 10 = 65 °C; 60 + 5 = 65 °C; 65 + 5 = 70 °C. It must remain below the DHW recovery ceiling. Raising the cap does not change the curve or correction. Saving requires CH OFF/CS10 confirmation and leaves SAT OFF; DHW unchanged. Then use Align shadow with active SAT in the observer options and verify the displayed values. Po doložené TUV platí během promíchání absolutní mez návratu. Relativní růst se posuzuje až po této době; čas ochlazení i okno TUV zůstávají původní.",
+        "data": {
+          "maximum_water": "PI/HR and SAT water maximum (°C, at most 65)",
+          "water_margin": "Rezerva běžné vodní blokace nad maximem (°C)",
+          "dhw_ceiling": "Mez vody pro návrat po TUV (°C, návrat pod mezí)",
+          "dhw_window": "Maximální okno návratu po TUV (s)",
+          "cooling_time": "Čas na ochlazení po CH ON (s)",
+          "cooling_drop": "Minimální pokles vody (°C)",
+          "residual_rise": "Povolený vzestup po promíchání nad minimum od CH ON (°C)",
+          "restart_delay": "Minimální odstávka CH (s)",
+          "ramp_rate": "Maximální růst požadavku (°C/min)",
+          "sustained_start": "High PI threshold (%)",
+          "sustained_release": "Correction release PI (%)",
+          "sustained_delay": "Correction delay (s)",
+          "sustained_rise": "Correction rise (°C/min)",
+          "sustained_fall": "Correction fall (°C/min)",
+          "sustained_max": "Maximum correction (°C)",
+          "sustained_pi_age": "PI correction age (s, also capped by TTL)",
+          "sustained_gap": "Maximum evaluation gap (s)",
+          "mixing_time": "Doba promíchání po prvním CH ON (s, bez posunu okna TUV)"
+        }
+      },
+      "shadow_limits": {
+        "title": "Align shadow with active SAT",
+        "description": "Copy the selected active SAT runtime PI/HR policy (including curve, report lifetime and correction) and operating limits into this observer. Only matching members, permissions and telemetry sources are offered. Only shadow reloads; its correction timer resets. No active SAT, OTGW, DHW or room targets are changed. Shadow remains a pre-ramp proposal and does not simulate active DHW recovery. Configure and verify the active SAT first.",
+        "data": {
+          "source_entry": "Active SAT to copy settings from"
+        }
       }
+    },
+    "abort": {
+      "shadow_recreate": "Remove and recreate only the shadow entry to change settings.",
+      "mode_transport": "Přepnutí podporuje pouze MQTT OTGW.",
+      "mode_unchanged": "Vybraný režim je již nastaven.",
+      "shadow_no_matching_sat": "No matching active PI/HR SAT found. Check members, permissions and telemetry sources; nothing changed."
+    },
+    "error": {
+      "invalid_control_mode": "Neplatné nastavení nebo chybějící údaje pro návrat.",
+      "waiting_for_stop": "Čekám na nové potvrzení CH OFF a CS10. Počkejte a odešlete znovu.",
+      "mode_transition_failed": "Přechod selhal. Nastavení se neuložilo; zkontrolujte vypnutí a začněte znovu.",
+      "invalid_operating_limits": "Neplatné limity nebo jejich kombinace; zkontrolujte rozsahy, topnou křivku a limit SAT.",
+      "shadow_sync_failed": "Settings changed or the active runtime has not loaded the saved values consistently. Check SAT and retry; shadow was not changed."
     }
   },
   "services": {
@@ -378,7 +450,7 @@
       "description": "Questo servizio reimposta la parte integrale del controller PID per l’entità climate specificata. Può essere utile se il valore integrale è diventato troppo grande o se le prestazioni del PID sono peggiorate."
     },
     "pulse_width_modulation": {
-      "name": "Modulazione a larghezza d’impulso ",
+      "name": "Modulazione a larghezza d’impulso",
       "description": "Forza l’attivazione o la disattivazione della modulazione a larghezza d’impulso . Nota che può essere riattivata o disattivata automaticamente subito dopo.",
       "fields": {
         "enabled": {
@@ -416,6 +488,30 @@
     "room_fault": {
       "title": "{room} segnala un problema alla valvola",
       "description": "Il dispositivo in {room} di {name} segnala un allarme valvola. Controllare l'installazione, la calibrazione e il collegamento a un eventuale sensore di temperatura esterno."
+    },
+    "control_loop_stalled": {
+      "title": "La regolazione del riscaldamento non risponde",
+      "description": "SAT non completa un ciclo di regolazione per {name} da 15 minuti, quindi la caldaia potrebbe non seguire la richiesta. Controllare la connessione alla caldaia e il registro, poi ricaricare l'integrazione. L'avviso scompare quando la regolazione riprende."
+    },
+    "missing_inside_temperature": {
+      "title": "Temperatura interna mancante",
+      "description": "SAT non ha la temperatura interna di {name} da oltre 10 minuti e ha rilasciato la caldaia: un termostato su un gateway OpenTherm subentra, altrimenti il riscaldamento è spento. Controllare il sensore interno. SAT riprende il controllo quando ritorna."
+    },
+    "missing_outside_temperature": {
+      "title": "Temperatura esterna mancante",
+      "description": "SAT non ha la temperatura esterna di {name} da oltre 10 minuti e ha rilasciato la caldaia: un termostato su un gateway OpenTherm subentra, altrimenti il riscaldamento è spento. Controllare il sensore esterno o l'entità meteo. SAT riprende il controllo quando ritorna."
+    },
+    "missing_room_temperatures": {
+      "title": "Nessuna stanza è raggiungibile",
+      "description": "SAT non riesce a leggere alcuna stanza di {name} da oltre 10 minuti e ha rilasciato la caldaia: un termostato su un gateway OpenTherm subentra, altrimenti il riscaldamento è spento. Controllare i termostati delle stanze. SAT riprende il controllo quando uno ritorna."
+    },
+    "running_on_fallback_sensor": {
+      "title": "Riscaldamento su una temperatura di riserva",
+      "description": "Il sensore interno di {name} non risponde, quindi SAT regola su {source} e nel frattempo non apprende nulla. I termostati sui radiatori misurano in eccesso, perciò la stanza può restare sotto l'obiettivo. Controllare il sensore. SAT vi ritorna da solo."
+    },
+    "missing_boiler": {
+      "title": "Gateway della caldaia non raggiungibile",
+      "description": "SAT non riceve nulla dal gateway della caldaia di {name} da oltre 10 minuti con il riscaldamento attivo, quindi ha smesso di comandarla e prova a rilasciarla. Controllare il gateway e il broker MQTT. SAT riprende il controllo quando il gateway ritorna."
     }
   },
   "entity": {

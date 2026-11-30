@@ -26,8 +26,8 @@ from homeassistant.components.update.entity import _version_is_newer
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "sat"
-FIRST = "5.0.0.3"
-NEXT = "5.0.0.4"  # Synthetic local fixture only; never published.
+FIRST = "5.1.0.1"
+NEXT = "5.1.0.2"  # Synthetic local fixture only; never published.
 COMPONENT = ROOT / "custom_components" / DOMAIN
 
 
@@ -247,7 +247,7 @@ async def test_interrupted_transaction_restores_previous_files_on_recovery(marke
 @pytest.mark.parametrize("old,new,expected", [
     ("4.2.1+hodko.51", "4.2.1+hodko.52", False),
     ("4.2.1+hodko.51", FIRST, True), (FIRST, NEXT, True),
-    (NEXT, "5.0.1.1", True), (FIRST, FIRST, False), (NEXT, FIRST, False),
+    (NEXT, "5.1.1.1", True), (FIRST, FIRST, False), (NEXT, FIRST, False),
 ])
 def test_version_order(old, new, expected):
     assert is_newer_version(new, old) is expected
@@ -325,3 +325,66 @@ async def test_downgrade_restores_actual_release51_files(market, monkeypatch):
     await install(r,'4.2.1.51')
     assert hashes(path) == {k:hashlib.sha256(v).hexdigest() for k,v in original.items()}
     assert not (path/'compat').exists()
+
+@pytest.mark.parametrize('outcome', ['success', 'partial_download'])
+async def test_actual_503_update_candidate_and_return(market, monkeypatch, outcome):
+    """Local release audit, genuine Git trees and actual Marketplace transaction."""
+    import io
+    import subprocess
+    import tarfile
+    from copy import deepcopy
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    raw = subprocess.check_output(['git','archive','0422d0d:custom_components/sat'],cwd=ROOT)
+    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+        old = {x.name:tar.extractfile(x).read() for x in tar.getmembers() if x.isfile()}
+    assert len(old) == 161
+    trees = {'5.0.0.3': old, '5.1.0.1': {
+        f.relative_to(COMPONENT).as_posix():f.read_bytes()
+        for f in COMPONENT.rglob('*') if f.is_file() and '__pycache__' not in f.parts}}
+    hass = market.hass
+    active = MockConfigEntry(domain='sat',version=10,data={'mode':'mqtt_opentherm'},
+        options={'hodko_control_mode':'ally_demand','maximum_setpoint':55,
+                 'hodko_ally':{'members':{'fixture-zone':{'name':'room'}}}})
+    shadow = MockConfigEntry(domain='sat',version=10,data={'mode':'ally_shadow'},
+        options={'hodko_shadow':{'maximum_water':55,'members':{'fixture-zone':{'name':'room'}}}})
+    active.add_to_hass(hass);shadow.add_to_hass(hass)
+    original_entries = [deepcopy(e.as_dict()) for e in (active,shadow)]
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=active.entry_id,identifiers={('sat','offline-test')})
+    entity = er.async_get(hass).async_get_or_create('climate','sat','original-id',config_entry=active,device_id=device.id)
+    storage = Path(market.core.config_path)/'.storage';storage.mkdir(exist_ok=True)
+    sentinels = {
+      'sat_ally_reports_fixture':'{"reports":{"zone":{"value":85,"at":1795930000}}}',
+      'sat_ally_dhw_fixture':'{"identity":"fixture","episode":{"saved_at":1795930010,"last_on_at":1795930000}}',
+      'independent-fixture':'{"dhw_allowed":true,"spook_disabled":true}'
+    }
+    for name,data in sentinels.items():(storage/name).write_text(data)
+    r = repository(market,monkeypatch)
+    path = Path(r.content.path.local)
+    async def download(version):
+        for name, contents in trees[version].items():
+            p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(contents)
+    monkeypatch.setattr(r,'_async_download_version',download)
+    await install(r,'5.0.0.3')
+    old_hashes=hashes(path)
+    if outcome=='partial_download':
+        async def failed_download(version):
+            assert version=='5.1.0.1'
+            path.mkdir(parents=True,exist_ok=True)
+            (path/'partial.py').write_text('# interrupted download')
+            raise RuntimeError('offline simulated interruption')
+        monkeypatch.setattr(r,'_async_download_version',failed_download)
+        with pytest.raises(RuntimeError, match='offline simulated interruption'):
+            await r.async_install_repository(ref='5.1.0.1')
+        assert r.display_installed_version=='5.0.0.3'
+    else:
+        await install(r,'5.1.0.1')
+        assert hashes(path)=={k:hashlib.sha256(v).hexdigest() for k,v in trees['5.1.0.1'].items()}
+        await install(r,'5.0.0.3')
+    assert hashes(path)==old_hashes
+    assert [e.as_dict() for e in (active,shadow)]==original_entries
+    assert er.async_get(hass).async_get(entity.entity_id).unique_id=='original-id'
+    assert dr.async_get(hass).async_get(device.id) is not None
+    for name,data in sentinels.items():assert (storage/name).read_text()==data
+    saved=await get_storage_for_key(hass,'repositories').async_load()
+    assert saved[r.data.id]['version_installed']=='5.0.0.3'
+    assert not (path/'handover.py').exists()  # all new component files removed on return

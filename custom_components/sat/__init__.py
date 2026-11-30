@@ -3,6 +3,7 @@ import traceback
 
 from homeassistant.components.climate import PRESET_HOME
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry, entity_registry
 from homeassistant.helpers.restore_state import DATA_RESTORE_STATE
@@ -24,6 +25,7 @@ from .const import (
 from .coordinator import SatDataUpdateCoordinatorFactory
 from .demand_control import SatDemandControl
 from .entry_data import SatConfig, SatEntryData
+from .entry_stores import EntryStores
 from .heating_control import SatHeatingControl
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
@@ -40,6 +42,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     assert_no_compat_owner(hass, entry)
     hass.data.setdefault(DOMAIN, {})
 
+    from .handover import handover_mode
+    handover_mode(entry.options, entry.data.get("mode"))
     config = SatConfig(entry.entry_id, entry.data, {**OPTIONS_DEFAULTS, **entry.options})
     await async_migrate_identifiers(hass, entry, config)
 
@@ -68,6 +72,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, entry_data.async_stop))
 
     return True
 
@@ -95,6 +100,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     try:
         if getattr(entry_data, "coordinator", None) is not None:
+            await entry_data.coordinator.async_release()
+    except Exception as error:
+        _LOGGER.error("Error while releasing the boiler: %s", error)
+
+    try:
+        if getattr(entry_data, "coordinator", None) is not None:
             await entry_data.coordinator.async_will_remove_from_hass()
     except Exception as error:
         _LOGGER.error("Error during coordinator cleanup: %s", error)
@@ -115,6 +126,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass.data.pop(DOMAIN, None)
 
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove what was stored for a config entry."""
+    if uses_compat(entry):
+        # Native SAT stores have different keys; never clean another owner's cache.
+        return
+    await EntryStores(hass, entry).async_remove()
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:

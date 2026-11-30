@@ -5,29 +5,27 @@
       "reconfigure_successful": "La puerta de enlace ha sido reconfigurada."
     },
     "error": {
+      "invalid_device": "Este es un dispositivo inválido.",
       "connection": "No se puede conectar a la puerta de enlace.",
+      "rooms_required": "Sin sensor interior se requiere al menos una habitación, ya que las habitaciones son entonces la única fuente de demanda de calefacción.",
       "mqtt_component": "El componente MQTT no está disponible.",
       "unable_to_calibrate": "El proceso de calibración ha encontrado un problema y no se pudo completar con éxito. Por favor, asegúrese de que su sistema de calefacción está funcionando correctamente y que todos los sensores necesarios están conectados y funcionando correctamente.\n\nSi continúa experimentando problemas con la calibración, considere contactarnos para obtener más ayuda. Pedimos disculpas por cualquier inconveniente causado.",
-      "invalid_device": "Este es un dispositivo inválido.",
-      "rooms_required": "Sin sensor interior se requiere al menos una habitación, ya que las habitaciones son entonces la única fuente de demanda de calefacción."
-    },
-    "progress": {
-      "calibration": "Calibrando y encontrando el valor de protección contra sobrecalentamiento...\n\nPor favor, espere mientras optimizamos su sistema de calefacción. Este proceso puede tomar aproximadamente 20 minutos."
+      "invalid_shadow_settings": "Invalid shadow settings."
     },
     "step": {
       "areas": {
         "data": {
+          "thermostat": "Termostato",
           "main_climates": "Primarios",
-          "secondary_climates": "Habitaciones",
-          "thermostat": "Termostato"
+          "secondary_climates": "Habitaciones"
         },
-        "description": "Configuraciones relacionadas con climas, múltiples habitaciones y control de temperatura. Los climas principales están en la misma habitación que el sensor interior y las habitaciones tienen sus propias temperaturas objetivo separadas del sistema.",
-        "title": "Áreas",
         "data_description": {
           "thermostat": "Termostato existente opcional para sincronizar los puntos de consigna.",
           "main_climates": "Radiadores en la misma habitación que el sensor interior.",
           "secondary_climates": "Habitaciones con sus propias temperaturas objetivo. Obligatorio cuando no hay un sensor interior configurado."
-        }
+        },
+        "description": "Configuraciones relacionadas con climas, múltiples habitaciones y control de temperatura. Los climas principales están en la misma habitación que el sensor interior y las habitaciones tienen sus propias temperaturas objetivo separadas del sistema.",
+        "title": "Áreas"
       },
       "automatic_gains": {
         "data": {
@@ -36,42 +34,25 @@
         "description": "Esta característica ajusta los parámetros de control de su sistema de calefacción de forma dinámica, optimizando el control de la temperatura para mayor comodidad y eficiencia energética. Habilitar esta opción permite que SAT se adapte y ajuste finamente los ajustes de calefacción basándose en las condiciones ambientales. Esto ayuda a mantener un ambiente estable y cómodo sin intervención manual.\n\nNota: Si elige no habilitar las ganancias automáticas, necesitará introducir manualmente los valores PID para un control preciso de la temperatura. Por favor, asegúrese de tener valores PID precisos para su sistema de calefacción específico para lograr un rendimiento óptimo.",
         "title": "Ganancias Automáticas"
       },
-      "calibrate_system": {
-        "description": "Optimice su sistema de calefacción determinando automáticamente los valores PID óptimos para su configuración. Al seleccionar Ganancias Automáticas, tenga en cuenta que el sistema pasará por un proceso de calibración que puede tardar aproximadamente 20 minutos en completarse.\n\nSe recomienda Ganancias Automáticas para la mayoría de los usuarios, ya que simplifica el proceso de configuración y asegura un rendimiento óptimo. Sin embargo, si está familiarizado con el control PID y prefiere configurar los valores manualmente, puede optar por omitir las Ganancias Automáticas.\n\nTenga en cuenta que elegir omitir las Ganancias Automáticas requiere un buen entendimiento del control PID y puede requerir ajustes manuales adicionales para lograr un rendimiento óptimo.",
-        "menu_options": {
-          "calibrate": "Calibrar y determinar su valor de protección contra sobrecalentamiento (aprox. 20 min).",
-          "overshoot_protection": "Introducir manualmente el valor de protección contra sobrecalentamiento.",
-          "pid_controller": "Introducir manualmente los valores PID (no recomendado)."
-        },
-        "title": "Calibrar Sistema"
-      },
-      "calibrated": {
-        "description": "El proceso de calibración se ha completado con éxito.\n\n¡Felicitaciones! Su Smart Autotune Thermostat (SAT) ha sido calibrado para optimizar el rendimiento de calefacción de su sistema. Durante el proceso de calibración, SAT analizó cuidadosamente las características de calefacción y determinó el valor de protección contra sobrecalentamiento adecuado para asegurar un control preciso de la temperatura.\n\nValor de Protección contra Sobrecalentamiento: {minimum_setpoint} °C\n\nEste valor representa la cantidad máxima de sobrecalentamiento permitido durante el proceso de calefacción. SAT monitorizará activamente y ajustará la calefacción para prevenir un sobrecalentamiento excesivo, manteniendo una experiencia de calefacción cómoda y eficiente en su hogar.\n\nTenga en cuenta que el valor de protección contra sobrecalentamiento puede variar dependiendo de las características específicas de su sistema de calefacción y factores ambientales. Ha sido ajustado finamente para proporcionar un rendimiento óptimo basado en los resultados de calibración.",
-        "menu_options": {
-          "calibrate": "Reintentar calibración",
-          "finish": "Continuar con la calibración actual"
-        },
-        "title": "Calibración Completada"
-      },
       "heating_system": {
         "data": {
           "heating_system": "Sistema"
         },
-        "description": "Seleccionar el tipo correcto de sistema de calefacción es importante para que SAT controle la temperatura de manera precisa y optimice el rendimiento. Elija la opción que coincida con su configuración para asegurar una regulación adecuada de la temperatura en todo su hogar.",
-        "title": "Sistema de Calefacción",
         "data_description": {
           "heating_system": "Seleccione el sistema que coincida con sus emisores de calor."
-        }
+        },
+        "description": "Seleccionar el tipo correcto de sistema de calefacción es importante para que SAT controle la temperatura de manera precisa y optimice el rendimiento. Elija la opción que coincida con su configuración para asegurar una regulación adecuada de la temperatura en todo su hogar.",
+        "title": "Sistema de Calefacción"
       },
       "mosquitto": {
         "description": "Seleccione el tipo de gateway para que SAT sepa qué temas MQTT usar.",
         "data": {
           "mode": "Modo"
         },
-        "title": "Configuración MQTT",
         "data_description": {
           "mode": "Elija el tipo de gateway para que SAT sepa qué formato de tema MQTT esperar."
-        }
+        },
+        "title": "Configuración MQTT"
       },
       "mosquitto_opentherm": {
         "description": "Indique el tema MQTT base (p. ej. {example_otgw_topic}) y el identificador del dispositivo.",
@@ -80,12 +61,12 @@
           "mqtt_topic": "Tema MQTT",
           "device": "ID del dispositivo"
         },
-        "title": "Configuración de la Puerta de Enlace OpenTherm",
         "data_description": {
           "name": "Nombre visible en Home Assistant.",
           "mqtt_topic": "Tema base usado por el gateway (p. ej. OTGW/ o OTGW/ABCDEF).",
           "device": "Identificador del gateway (a menudo el ID de OTGW)."
-        }
+        },
+        "title": "Configuración de la Puerta de Enlace OpenTherm"
       },
       "mosquitto_ems": {
         "description": "Indique el tema MQTT base (p. ej. {example_ems_topic}).",
@@ -93,92 +74,11 @@
           "name": "Nombre",
           "mqtt_topic": "Tema MQTT"
         },
-        "title": "Configuración de la Puerta de Enlace EMS-ESP",
         "data_description": {
           "name": "Nombre visible en Home Assistant.",
           "mqtt_topic": "Tema base usado por EMS-ESP (p. ej. ems-esp/)."
-        }
-      },
-      "overshoot_protection": {
-        "data": {
-          "minimum_setpoint": "Valor"
         },
-        "description": "Al proporcionar el valor de protección contra sobrecalentamiento, SAT ajustará los parámetros de control en consecuencia para mantener un ambiente de calefacción estable y cómodo. Esta configuración manual le permite ajustar el sistema en base a su configuración específica.\n\nNota: Si no está seguro sobre el valor de protección contra sobrecalentamiento o no ha realizado el proceso de calibración, se recomienda cancelar la configuración y pasar por el proceso de calibración para permitir que SAT determine automáticamente el valor para un rendimiento óptimo.",
-        "title": "Protección contra Sobrecalentamiento"
-      },
-      "pid_controller": {
-        "data": {
-          "derivative": "Derivativo (kD)",
-          "integral": "Integral (kI)",
-          "proportional": "Proporcional (kP)"
-        },
-        "description": "Configure los parámetros de ganancia proporcional, integral y derivativa manualmente para ajustar finamente su sistema de calefacción. Utilice esta opción si prefiere tener control total sobre los parámetros del controlador PID. Ajuste las ganancias basándose en las características específicas de su sistema de calefacción y preferencias.",
-        "title": "Configurar manualmente el controlador PID."
-      },
-      "sensors": {
-        "data": {
-          "humidity_sensor_entity_id": "Entidad del Sensor de Humedad",
-          "inside_sensor_entity_id": "Entidad del Sensor Interior",
-          "outside_sensor_entity_id": "Entidad del Sensor Exterior",
-          "wind_sensor_entity_id": "Entidad del Sensor de Viento"
-        },
-        "description": "Seleccione el sensor interior, el/los sensores exteriores, un sensor de humedad opcional y sensor(es) de viento opcionales. El sensor interior es opcional cuando solo usa habitaciones.",
-        "title": "Configurar sensores",
-        "data_description": {
-          "inside_sensor_entity_id": "Sensor principal de temperatura interior. Déjelo vacío cuando cada habitación calefactada tenga su propia entidad climate; SAT seguirá entonces solo las habitaciones y no creará un termostato propio.",
-          "outside_sensor_entity_id": "Sensor exterior o entidad de clima (puede seleccionar varios).",
-          "humidity_sensor_entity_id": "Sensor de humedad opcional.",
-          "wind_sensor_entity_id": "Sensor de velocidad del viento o entidad de clima opcional (puede seleccionar varios). Elija la velocidad media del viento, no las ráfagas. Si se deja vacío, se usa la velocidad del viento de una entidad de clima entre los sensores exteriores."
-        }
-      },
-      "serial": {
-        "data": {
-          "device": "URL",
-          "name": "Nombre"
-        },
-        "description": "Introduzca un nombre y una URL de socket (p. ej. {example_socket}).",
-        "title": "Puerta de Enlace OpenTherm (SERIAL)",
-        "data_description": {
-          "name": "Nombre visible en Home Assistant.",
-          "device": "URL de socket, p. ej. socket://otgw.local:25238."
-        }
-      },
-      "simulator": {
-        "data": {
-          "maximum_setpoint": "Ajuste Máximo",
-          "minimum_setpoint": "Ajuste Mínimo",
-          "name": "Nombre",
-          "simulated_cooling": "Enfriamiento Simulado",
-          "simulated_heating": "Calefacción Simulada",
-          "simulated_warming_up": "Calentamiento Simulado"
-        },
-        "description": "Esta puerta de enlace le permite simular una caldera para propósitos de pruebas y demostración. Por favor, proporcione la siguiente información para configurar el simulador.\n\nNota: La Puerta de Enlace Simulada está destinada solo para pruebas y propósitos de demostración y no debería usarse en entornos de producción.",
-        "title": "Puerta de Enlace Simulada (AVANZADO)"
-      },
-      "switch": {
-        "data": {
-          "device": "Entidad",
-          "minimum_setpoint": "Ajuste de Temperatura",
-          "name": "Nombre"
-        },
-        "description": "Elija la entidad de control y establezca la temperatura. Para calderas de agua caliente, use la temperatura de la caldera; para calefacción eléctrica, use 100.",
-        "title": "Termostato PID con Modulación de Ancho de Pulso (ON/OFF)",
-        "data_description": {
-          "name": "Nombre visible en Home Assistant.",
-          "device": "Interruptor, válvula o input_boolean usado para controlar la calefacción.",
-          "minimum_setpoint": "Temperatura de caldera para sistemas de agua caliente; use 100 para calefacción eléctrica."
-        }
-      },
-      "user": {
-        "description": "SAT es un termostato inteligente capaz de autoajustarse para optimizar el control de temperatura. Seleccione el modo que se ajuste a su sistema de calefacción.",
-        "menu_options": {
-          "mosquitto": "Puerta de enlace MQTT (OpenTherm, EMS-ESP, otros)",
-          "serial": "Puerta de enlace serial (p. ej., OpenTherm)",
-          "esphome": "ESPHome (Servicios y sensores del sistema)",
-          "simulator": "Puerta de enlace simulada (Solo para desarrolladores)",
-          "switch": "Termostato PID (Modo Modulación de Ancho de Pulso Encendido/Apagado)"
-        },
-        "title": "Smart Autotune Thermostat (SAT)"
+        "title": "Configuración de la Puerta de Enlace EMS-ESP"
       },
       "mosquitto_otthing": {
         "description": "Indique el tema base sin /state (p. ej. {example_otthing_topic}).",
@@ -204,12 +104,121 @@
         },
         "title": "Configuración de ESPHome"
       },
+      "pid_controller": {
+        "data": {
+          "derivative": "Derivativo (kD)",
+          "integral": "Integral (kI)",
+          "proportional": "Proporcional (kP)"
+        },
+        "description": "Configure los parámetros de ganancia proporcional, integral y derivativa manualmente para ajustar finamente su sistema de calefacción. Utilice esta opción si prefiere tener control total sobre los parámetros del controlador PID. Ajuste las ganancias basándose en las características específicas de su sistema de calefacción y preferencias.",
+        "title": "Configurar manualmente el controlador PID."
+      },
+      "sensors": {
+        "data": {
+          "humidity_sensor_entity_id": "Entidad del Sensor de Humedad",
+          "inside_sensor_entity_id": "Entidad del Sensor Interior",
+          "outside_sensor_entity_id": "Entidad del Sensor Exterior",
+          "wind_sensor_entity_id": "Entidad del Sensor de Viento"
+        },
+        "data_description": {
+          "inside_sensor_entity_id": "Sensor principal de temperatura interior. Déjelo vacío cuando cada habitación calefactada tenga su propia entidad climate; SAT seguirá entonces solo las habitaciones y no creará un termostato propio.",
+          "outside_sensor_entity_id": "Sensor exterior o entidad de clima (puede seleccionar varios).",
+          "humidity_sensor_entity_id": "Sensor de humedad opcional.",
+          "wind_sensor_entity_id": "Sensor de velocidad del viento o entidad de clima opcional (puede seleccionar varios). Elija la velocidad media del viento, no las ráfagas. Si se deja vacío, se usa la velocidad del viento de una entidad de clima entre los sensores exteriores."
+        },
+        "description": "Seleccione el sensor interior, el/los sensores exteriores, un sensor de humedad opcional y sensor(es) de viento opcionales. El sensor interior es opcional cuando solo usa habitaciones.",
+        "title": "Configurar sensores"
+      },
+      "serial": {
+        "data": {
+          "device": "URL",
+          "name": "Nombre"
+        },
+        "data_description": {
+          "name": "Nombre visible en Home Assistant.",
+          "device": "URL de socket, p. ej. {example_socket}."
+        },
+        "description": "Introduzca un nombre y una URL de socket (p. ej. {example_socket}).",
+        "title": "Puerta de Enlace OpenTherm (SERIAL)"
+      },
+      "simulator": {
+        "data": {
+          "maximum_setpoint": "Ajuste Máximo",
+          "minimum_setpoint": "Ajuste Mínimo",
+          "name": "Nombre",
+          "simulated_cooling": "Enfriamiento Simulado",
+          "simulated_heating": "Calefacción Simulada",
+          "simulated_warming_up": "Calentamiento Simulado"
+        },
+        "description": "Esta puerta de enlace le permite simular una caldera para propósitos de pruebas y demostración. Por favor, proporcione la siguiente información para configurar el simulador.\n\nNota: La Puerta de Enlace Simulada está destinada solo para pruebas y propósitos de demostración y no debería usarse en entornos de producción.",
+        "title": "Puerta de Enlace Simulada (AVANZADO)"
+      },
+      "switch": {
+        "data": {
+          "device": "Entidad",
+          "minimum_setpoint": "Ajuste de Temperatura",
+          "name": "Nombre"
+        },
+        "data_description": {
+          "name": "Nombre visible en Home Assistant.",
+          "device": "Interruptor, válvula o input_boolean usado para controlar la calefacción.",
+          "minimum_setpoint": "Temperatura de caldera para sistemas de agua caliente; use 100 para calefacción eléctrica."
+        },
+        "description": "Elija la entidad de control y establezca la temperatura. Para calderas de agua caliente, use la temperatura de la caldera; para calefacción eléctrica, use 100.",
+        "title": "Termostato PID con Modulación de Ancho de Pulso (ON/OFF)"
+      },
+      "user": {
+        "description": "SAT es un termostato inteligente capaz de autoajustarse para optimizar el control de temperatura. Seleccione el modo que se ajuste a su sistema de calefacción.",
+        "menu_options": {
+          "mosquitto": "Puerta de enlace MQTT (OpenTherm, EMS-ESP, otros)",
+          "serial": "Puerta de enlace serial (p. ej., OpenTherm)",
+          "esphome": "ESPHome (Servicios y sensores del sistema)",
+          "simulator": "Puerta de enlace simulada (Solo para desarrolladores)",
+          "switch": "Termostato PID (Modo Modulación de Ancho de Pulso Encendido/Apagado)",
+          "ally_shadow": "Ally PI/HR – read-only shadow"
+        },
+        "title": "Smart Autotune Thermostat (SAT)"
+      },
       "manufacturer": {
         "description": "Hemos intentado identificar el fabricante más adecuado para su sistema de calefacción según el tipo de gateway y la información del dispositivo. Si no coincide con su configuración, puede seleccionar un fabricante diferente de la lista.",
         "data": {
           "manufacturer": "Fabricante"
         }
+      },
+      "calibrate_system": {
+        "description": "Optimice su sistema de calefacción determinando automáticamente los valores PID óptimos para su configuración. Al seleccionar Ganancias Automáticas, tenga en cuenta que el sistema pasará por un proceso de calibración que puede tardar aproximadamente 20 minutos en completarse.\n\nSe recomienda Ganancias Automáticas para la mayoría de los usuarios, ya que simplifica el proceso de configuración y asegura un rendimiento óptimo. Sin embargo, si está familiarizado con el control PID y prefiere configurar los valores manualmente, puede optar por omitir las Ganancias Automáticas.\n\nTenga en cuenta que elegir omitir las Ganancias Automáticas requiere un buen entendimiento del control PID y puede requerir ajustes manuales adicionales para lograr un rendimiento óptimo.",
+        "menu_options": {
+          "calibrate": "Calibrar y determinar su valor de protección contra sobrecalentamiento (aprox. 20 min).",
+          "overshoot_protection": "Introducir manualmente el valor de protección contra sobrecalentamiento.",
+          "pid_controller": "Introducir manualmente los valores PID (no recomendado)."
+        },
+        "title": "Calibrar Sistema"
+      },
+      "calibrated": {
+        "description": "El proceso de calibración se ha completado con éxito.\n\n¡Felicitaciones! Su Smart Autotune Thermostat (SAT) ha sido calibrado para optimizar el rendimiento de calefacción de su sistema. Durante el proceso de calibración, SAT analizó cuidadosamente las características de calefacción y determinó el valor de protección contra sobrecalentamiento adecuado para asegurar un control preciso de la temperatura.\n\nValor de Protección contra Sobrecalentamiento: {minimum_setpoint} °C\n\nEste valor representa la cantidad máxima de sobrecalentamiento permitido durante el proceso de calefacción. SAT monitorizará activamente y ajustará la calefacción para prevenir un sobrecalentamiento excesivo, manteniendo una experiencia de calefacción cómoda y eficiente en su hogar.\n\nTenga en cuenta que el valor de protección contra sobrecalentamiento puede variar dependiendo de las características específicas de su sistema de calefacción y factores ambientales. Ha sido ajustado finamente para proporcionar un rendimiento óptimo basado en los resultados de calibración.",
+        "menu_options": {
+          "calibrate": "Reintentar calibración",
+          "finish": "Continuar con la calibración actual"
+        },
+        "title": "Calibración Completada"
+      },
+      "overshoot_protection": {
+        "data": {
+          "minimum_setpoint": "Valor"
+        },
+        "description": "Al proporcionar el valor de protección contra sobrecalentamiento, SAT ajustará los parámetros de control en consecuencia para mantener un ambiente de calefacción estable y cómodo. Esta configuración manual le permite ajustar el sistema en base a su configuración específica.\n\nNota: Si no está seguro sobre el valor de protección contra sobrecalentamiento o no ha realizado el proceso de calibración, se recomienda cancelar la configuración y pasar por el proceso de calibración para permitir que SAT determine automáticamente el valor para un rendimiento óptimo.",
+        "title": "Protección contra Sobrecalentamiento"
+      },
+      "ally_shadow": {
+        "title": "Ally PI/HR – shadow",
+        "description": "Observe only. No boiler commands. Paste the reviewed JSON settings.",
+        "data": {
+          "settings": "JSON settings"
+        }
       }
+    },
+    "progress": {
+      "calibration": "Calibrando y encontrando el valor de protección contra sobrecalentamiento...\n\nPor favor, espere mientras optimizamos su sistema de calefacción. Este proceso puede tomar aproximadamente 20 minutos."
     }
   },
   "options": {
@@ -218,82 +227,85 @@
         "data": {
           "error_monitoring": "Habilitar monitoreo de errores",
           "climate_valve_offset": "Compensación de la Válvula Climática",
-          "dynamic_minimum_setpoint": "Punto de Ajuste Mínimo Dinámico (Experimental)",
-          "force_pulse_width_modulation": "Forzar Modulación de Ancho de Pulso ",
+          "flame_off_setpoint_offset_celsius": "Desfase de consigna con llama apagada",
+          "force_pulse_width_modulation": "Forzar Modulación de Ancho de Pulso",
           "maximum_consumption": "Consumo Máximo",
           "maximum_relative_modulation": "Modulación Relativa Máxima",
           "minimum_consumption": "Consumo Mínimo",
-          "sample_time": "Tiempo de Muestreo",
-          "simulation": "Simulación",
-          "target_temperature_step": "Paso de Temperatura Objetivo",
-          "thermal_comfort": "Confort Térmico",
+          "modulation_suppression_delay_seconds": "Retardo de supresión de modulación",
           "modulation_suppression_offset_celsius": "Desfase de supresión de modulación",
           "flow_setpoint_offset_celsius": "Desfase del setpoint de impulsión",
           "minimum_boiler_pressure": "Presión mínima de la caldera",
           "maximum_boiler_pressure": "Presión máxima de la caldera",
           "maximum_pressure_drop_rate": "Caída de presión máxima por hora",
           "pressure_max_value_age": "Edad máxima del valor de presión",
+          "simulation": "Simulación",
           "solar_gain_compensation": "Compensación de ganancia solar",
           "solar_gain_freeze_integral": "Congelar integral durante ganancia solar",
           "solar_gain_min_elevation": "Elevación solar mínima",
           "solar_gain_min_rise_per_hour": "Subida interior mínima para ganancia solar",
           "solar_gain_setpoint_offset_celsius": "Desfase de setpoint por ganancia solar",
-          "flame_off_setpoint_offset_celsius": "Desfase de consigna con llama apagada",
-          "modulation_suppression_delay_seconds": "Retardo de supresión de modulación"
+          "target_temperature_step": "Paso de Temperatura Objetivo",
+          "thermal_comfort": "Confort Térmico",
+          "dynamic_minimum_setpoint": "Punto de Ajuste Mínimo Dinámico (Experimental)",
+          "sample_time": "Tiempo de Muestreo",
+          "hodko_boiler_handover": "Boiler handover when SAT releases control (optional)"
         },
         "data_description": {
           "climate_valve_offset": "Diferencia de temperatura (objetivo vs actual) para considerar una válvula abierta.",
-          "dynamic_minimum_setpoint": "Activa el ajuste dinámico del punto de consigna mínimo basado en la temperatura de retorno de la caldera, lo que también ayuda a identificar si alguna válvula está cerrada.",
+          "flame_off_setpoint_offset_celsius": "Con la llama apagada, mantiene un setpoint temporal en retorno + offset (solo Modulación de Ancho de Pulso).",
           "maximum_consumption": "Consumo de gas a la modulación máxima, usado para estimar el consumo.",
           "maximum_relative_modulation": "Limita el porcentaje de modulación de la caldera (0–100) para restringir la potencia máxima.",
           "minimum_consumption": "Consumo de gas a la modulación mínima, usado para estimar el consumo.",
-          "sample_time": "El intervalo de tiempo mínimo entre actualizaciones del controlador PID.",
-          "target_temperature_step": "Paso de ajuste de la temperatura objetivo en la interfaz.",
-          "thermal_comfort": "Habilitar el uso del Índice de Simmer para ajuste de confort térmico.",
-          "solar_gain_compensation": "Reduce la calefacción solicitada cuando la temperatura interior sube rápidamente por probable radiación solar.",
-          "solar_gain_freeze_integral": "Evita la acumulación del término integral mientras la compensación de ganancia solar está activa.",
-          "solar_gain_min_elevation": "Elevación solar mínima (grados) necesaria antes de que pueda activarse la detección de ganancia solar.",
-          "solar_gain_min_rise_per_hour": "Tasa mínima de subida de la temperatura interior para detectar ganancia solar (°C/h).",
-          "solar_gain_setpoint_offset_celsius": "Reducción temporal del setpoint solicitado mientras la ganancia solar está activa.",
-          "simulation": "Activar modo de simulación (no se envían comandos reales a la caldera).",
-          "error_monitoring": "Envía errores relacionados con SAT a Sentry para ayudar a diagnosticar problemas.",
-          "force_pulse_width_modulation": "Forzar la Modulación de Ancho de Pulso aunque haya control de modulación disponible (útil para control por relé).",
-          "flame_off_setpoint_offset_celsius": "Con la llama apagada, mantiene un setpoint temporal en retorno + offset (solo Modulación de Ancho de Pulso).",
           "modulation_suppression_delay_seconds": "Tiempo tras encender la llama antes de aplicar la supresión (solo Modulación de Ancho de Pulso).",
           "modulation_suppression_offset_celsius": "Cuánto se reduce el setpoint de impulsión durante la supresión (solo Modulación de Ancho de Pulso).",
           "flow_setpoint_offset_celsius": "Separación mínima por debajo de la temperatura de la caldera al limitar el setpoint (modo continuo).",
           "minimum_boiler_pressure": "Umbral inferior de presión para la detección del estado (bar).",
           "maximum_boiler_pressure": "Umbral superior de presión para la detección del estado (bar).",
           "maximum_pressure_drop_rate": "Caída de presión máxima permitida antes de señalar un problema (bar/h).",
-          "pressure_max_value_age": "Edad máxima de una lectura de presión antes de señalar un problema."
+          "pressure_max_value_age": "Edad máxima de una lectura de presión antes de señalar un problema.",
+          "solar_gain_compensation": "Reduce la calefacción solicitada cuando la temperatura interior sube rápidamente por probable radiación solar.",
+          "solar_gain_freeze_integral": "Evita la acumulación del término integral mientras la compensación de ganancia solar está activa.",
+          "solar_gain_min_elevation": "Elevación solar mínima (grados) necesaria antes de que pueda activarse la detección de ganancia solar.",
+          "solar_gain_min_rise_per_hour": "Tasa mínima de subida de la temperatura interior para detectar ganancia solar (°C/h).",
+          "solar_gain_setpoint_offset_celsius": "Reducción temporal del setpoint solicitado mientras la ganancia solar está activa.",
+          "target_temperature_step": "Paso de ajuste de la temperatura objetivo en la interfaz.",
+          "thermal_comfort": "Habilitar el uso del Índice de Simmer para ajuste de confort térmico.",
+          "simulation": "Activar modo de simulación (no se envían comandos reales a la caldera).",
+          "error_monitoring": "Envía errores relacionados con SAT a Sentry para ayudar a diagnosticar problemas.",
+          "force_pulse_width_modulation": "Forzar la Modulación de Ancho de Pulso aunque haya control de modulación disponible (útil para control por relé).",
+          "dynamic_minimum_setpoint": "Activa el ajuste dinámico del punto de consigna mínimo basado en la temperatura de retorno de la caldera, lo que también ayuda a identificar si alguna válvula está cerrada.",
+          "sample_time": "El intervalo de tiempo mínimo entre actualizaciones del controlador PID.",
+          "hodko_boiler_handover": "Default disabled. Requires a verified wall thermostat. Does not enable embedded OTGW SAT. PI/HR releases only on shutdown/unload with HEAT intent."
         },
         "title": "Avanzadas"
       },
       "general": {
         "data": {
-          "automatic_gains_value": "Valor de Ganancias Automáticas",
           "derivative": "Derivativa (kD)",
-          "derivative_time_weight": "Peso Temporal de la Derivativa",
-          "duty_cycle": "Ciclo de Trabajo Máximo para la Modulación de Ancho de Pulso",
           "heating_curve_coefficient": "Coeficiente de la Curva de Calefacción",
-          "heating_curve_version": "Versión de la Curva de Calefacción",
           "integral": "Integral (kI)",
           "maximum_setpoint": "Punto de Ajuste Máximo",
-          "pid_controller_version": "Versión del controlador PID",
           "proportional": "Proporcional (kP)",
           "window_sensors": "Sensores de Contacto",
-          "heating_mode": "Modo de calefacción"
+          "heating_mode": "Modo de calefacción",
+          "automatic_gains_value": "Valor de Ganancias Automáticas",
+          "derivative_time_weight": "Peso Temporal de la Derivativa",
+          "duty_cycle": "Ciclo de Trabajo Máximo para la Modulación de Ancho de Pulso",
+          "heating_curve_version": "Versión de la Curva de Calefacción",
+          "dynamic_minimum_setpoint_version": "Minimum Setpoint Controller Version",
+          "pid_controller_version": "Versión del controlador PID"
         },
         "data_description": {
-          "automatic_gains_value": "El valor utilizado para las ganancias automáticas en el controlador PID.",
           "derivative": "El término derivativo (kD) en el controlador PID, responsable de mitigar el sobre impulso.",
-          "derivative_time_weight": "Un parámetro para ajustar la influencia del término derivativo a lo largo del tiempo, especialmente útil para reducir el infraimpulso durante la fase de calentamiento cuando el coeficiente de la curva de calefacción está correctamente ajustado.",
-          "duty_cycle": "El ciclo de trabajo máximo para la Modulación de Ancho de Pulso (PWM), controlando los ciclos de encendido/apagado de la caldera.",
           "heating_curve_coefficient": "El coeficiente utilizado para ajustar la curva de calefacción.",
           "integral": "El término integral (kI) en el controlador PID, responsable de reducir el error en estado estacionario.",
           "maximum_setpoint": "La temperatura óptima para una operación eficiente de la caldera.",
           "proportional": "El término proporcional (kP) en el controlador PID, responsable de la respuesta inmediata a errores.",
-          "window_sensors": "Sensores de Contacto que activan el sistema cuando una ventana o puerta está abierta durante un período."
+          "window_sensors": "Sensores de Contacto que activan el sistema cuando una ventana o puerta está abierta durante un período.",
+          "automatic_gains_value": "El valor utilizado para las ganancias automáticas en el controlador PID.",
+          "derivative_time_weight": "Un parámetro para ajustar la influencia del término derivativo a lo largo del tiempo, especialmente útil para reducir el infraimpulso durante la fase de calentamiento cuando el coeficiente de la curva de calefacción está correctamente ajustado.",
+          "duty_cycle": "El ciclo de trabajo máximo para la Modulación de Ancho de Pulso (PWM), controlando los ciclos de encendido/apagado de la caldera."
         },
         "description": "Ajustes clave de control térmico (límites, curva de calefacción, sensores).",
         "title": "General"
@@ -304,7 +316,9 @@
           "general": "General",
           "presets": "Pre ajustes",
           "system_configuration": "Configuración del Sistema",
-          "room_presets": "Preajustes por habitación"
+          "room_presets": "Preajustes por habitación",
+          "control_mode": "Řízení kotle: pokoj / PI/HR",
+          "operating_limits": "Water, demand correction and DHW recovery"
         }
       },
       "presets": {
@@ -326,22 +340,24 @@
       },
       "system_configuration": {
         "data": {
-          "automatic_duty_cycle": "Ciclo de trabajo automático",
+          "cycles_per_hour": "Ciclos por hora",
           "sync_climates_with_mode": "Sincronizar climas con el modo",
-          "overshoot_protection": "Protección contra Sobrepasos (con PWM)",
           "sensor_max_value_age": "Edad máxima del valor del sensor de temperatura",
           "window_minimum_open_time": "Tiempo mínimo de apertura de ventana",
-          "cycles_per_hour": "Ciclos por hora",
-          "frost_protection_temperature": "Temperatura de protección antiheladas"
+          "window_minimum_closed_time": "Tiempo mínimo de cierre de ventana",
+          "frost_protection_temperature": "Temperatura de protección antiheladas",
+          "automatic_duty_cycle": "Ciclo de trabajo automático",
+          "overshoot_protection": "Protección contra Sobrepasos (con PWM)"
         },
         "data_description": {
-          "automatic_duty_cycle": "Habilitar o deshabilitar el ciclo de trabajo automático para la Modulación de Ancho de Pulso (PWM).",
-          "overshoot_protection": "Habilitar protección contra sobrepasos con Modulación de Ancho de Pulso (PWM) para prevenir excesos de temperatura de la caldera.",
+          "cycles_per_hour": "La cantidad máxima de ciclos por hora.",
           "sensor_max_value_age": "La edad máxima del valor del sensor de temperatura antes de considerarlo como obsoleto.",
           "window_minimum_open_time": "El tiempo mínimo que una ventana debe estar abierta antes de que el sistema reaccione.",
-          "cycles_per_hour": "La cantidad máxima de ciclos por hora.",
+          "window_minimum_closed_time": "El tiempo mínimo que todas las ventanas deben estar cerradas antes de reanudar la calefacción.",
           "sync_climates_with_mode": "También aplica el modo HVAC a los climas de las habitaciones cuando se cambia aquí.",
-          "frost_protection_temperature": "Seguir calentando cuando la habitación baje de esta temperatura, incluso con el termostato apagado. Poner a 0 para desactivar."
+          "frost_protection_temperature": "Seguir calentando cuando la habitación baje de esta temperatura, incluso con el termostato apagado. Poner a 0 para desactivar.",
+          "automatic_duty_cycle": "Habilitar o deshabilitar el ciclo de trabajo automático para la Modulación de Ancho de Pulso (PWM).",
+          "overshoot_protection": "Habilitar protección contra sobrepasos con Modulación de Ancho de Pulso (PWM) para prevenir excesos de temperatura de la caldera."
         },
         "description": "Comportamiento de tiempos y sincronización para ciclos, sensores y modo HVAC.",
         "title": "Configuración del Sistema"
@@ -369,7 +385,63 @@
           "fixed": "Los preajustes nunca cambian la temperatura objetivo de esta habitación.",
           "own": "Solo los preajustes marcados usan la temperatura indicada abajo; los demás siguen el preajuste de la casa."
         }
+      },
+      "control_mode": {
+        "title": "Řízení kotle",
+        "description": "Změna stejné SAT integrace. PI/HR řídí kotel podle hlavic. Návrat obnoví uložený pokojový cíl. Oba režimy se po přechodu načtou vypnuté. TUV se nemění.",
+        "data": {
+          "control_mode": "Režim (room_pid = pokojový, ally_demand = hlavice)",
+          "settings": "Nastavení PI/HR (JSON; pro návrat se nepoužije)"
+        }
+      },
+      "control_mode_confirm": {
+        "title": "Potvrdit zastavení a změnu nastavení SAT",
+        "description": "Odesláním vypnete požadavek SAT na vytápění. Počkejte přibližně 30 sekund a odešlete znovu pro čerstvé potvrzení OTGW. Při chybě se režim nezmění, topení může zůstat vypnuté. TUV zůstává aktivní. Po úspěchu zkontrolujte načtení a vstupy; HEAT zapněte výslovně."
+      },
+      "operating_limits": {
+        "title": "Water, demand correction and DHW recovery",
+        "description": "Maximum updates both PI/HR and SAT caps (up to 65 °C). On reload SAT sends SH to OTGW; verify a new boiler limit report before HEAT. Normal guard = maximum + margin: 55 + 10 = 65 °C; 60 + 5 = 65 °C; 65 + 5 = 70 °C. It must remain below the DHW recovery ceiling. Raising the cap does not change the curve or correction. Saving requires CH OFF/CS10 confirmation and leaves SAT OFF; DHW unchanged. Then use Align shadow with active SAT in the observer options and verify the displayed values. Po doložené TUV platí během promíchání absolutní mez návratu. Relativní růst se posuzuje až po této době; čas ochlazení i okno TUV zůstávají původní.",
+        "data": {
+          "maximum_water": "PI/HR and SAT water maximum (°C, at most 65)",
+          "water_margin": "Rezerva běžné vodní blokace nad maximem (°C)",
+          "dhw_ceiling": "Mez vody pro návrat po TUV (°C, návrat pod mezí)",
+          "dhw_window": "Maximální okno návratu po TUV (s)",
+          "cooling_time": "Čas na ochlazení po CH ON (s)",
+          "cooling_drop": "Minimální pokles vody (°C)",
+          "residual_rise": "Povolený vzestup po promíchání nad minimum od CH ON (°C)",
+          "restart_delay": "Minimální odstávka CH (s)",
+          "ramp_rate": "Maximální růst požadavku (°C/min)",
+          "sustained_start": "High PI threshold (%)",
+          "sustained_release": "Correction release PI (%)",
+          "sustained_delay": "Correction delay (s)",
+          "sustained_rise": "Correction rise (°C/min)",
+          "sustained_fall": "Correction fall (°C/min)",
+          "sustained_max": "Maximum correction (°C)",
+          "sustained_pi_age": "PI correction age (s, also capped by TTL)",
+          "sustained_gap": "Maximum evaluation gap (s)",
+          "mixing_time": "Doba promíchání po prvním CH ON (s, bez posunu okna TUV)"
+        }
+      },
+      "shadow_limits": {
+        "title": "Align shadow with active SAT",
+        "description": "Copy the selected active SAT runtime PI/HR policy (including curve, report lifetime and correction) and operating limits into this observer. Only matching members, permissions and telemetry sources are offered. Only shadow reloads; its correction timer resets. No active SAT, OTGW, DHW or room targets are changed. Shadow remains a pre-ramp proposal and does not simulate active DHW recovery. Configure and verify the active SAT first.",
+        "data": {
+          "source_entry": "Active SAT to copy settings from"
+        }
       }
+    },
+    "abort": {
+      "shadow_recreate": "Remove and recreate only the shadow entry to change settings.",
+      "mode_transport": "Přepnutí podporuje pouze MQTT OTGW.",
+      "mode_unchanged": "Vybraný režim je již nastaven.",
+      "shadow_no_matching_sat": "No matching active PI/HR SAT found. Check members, permissions and telemetry sources; nothing changed."
+    },
+    "error": {
+      "invalid_control_mode": "Neplatné nastavení nebo chybějící údaje pro návrat.",
+      "waiting_for_stop": "Čekám na nové potvrzení CH OFF a CS10. Počkejte a odešlete znovu.",
+      "mode_transition_failed": "Přechod selhal. Nastavení se neuložilo; zkontrolujte vypnutí a začněte znovu.",
+      "invalid_operating_limits": "Neplatné limity nebo jejich kombinace; zkontrolujte rozsahy, topnou křivku a limit SAT.",
+      "shadow_sync_failed": "Settings changed or the active runtime has not loaded the saved values consistently. Check SAT and retry; shadow was not changed."
     }
   },
   "services": {
@@ -378,7 +450,7 @@
       "description": "Este servicio restablece la parte integral del controlador PID para la entidad climate especificada. Puede ser útil si el valor integral se ha vuelto demasiado grande o si el rendimiento del PID se ha degradado."
     },
     "pulse_width_modulation": {
-      "name": "Modulación por ancho de pulso ",
+      "name": "Modulación por ancho de pulso",
       "description": "Forzar activar o desactivar la Modulación por Ancho de Pulso . Tenga en cuenta que puede activarse o desactivarse automáticamente poco después.",
       "fields": {
         "enabled": {
@@ -416,6 +488,30 @@
     "room_fault": {
       "title": "{room} informa de un problema de válvula",
       "description": "El dispositivo de {room} de {name} informa de una alarma de válvula. Compruebe su instalación, su calibración y el enlace con cualquier sensor de temperatura externo."
+    },
+    "control_loop_stalled": {
+      "title": "El control de calefacción no responde",
+      "description": "SAT no ha completado ningún ciclo de control para {name} en 15 minutos, por lo que la caldera puede no seguir la demanda. Compruebe la conexión con la caldera y el registro y, después, recargue la integración. Este aviso desaparece cuando se reanuda el control."
+    },
+    "missing_inside_temperature": {
+      "title": "Falta la temperatura interior",
+      "description": "SAT no tiene temperatura interior para {name} desde hace más de 10 minutos y ha liberado la caldera: un termostato en una pasarela OpenTherm toma el control; de lo contrario, la calefacción queda apagada. Compruebe el sensor interior. SAT recupera el control cuando vuelva."
+    },
+    "missing_outside_temperature": {
+      "title": "Falta la temperatura exterior",
+      "description": "SAT no tiene temperatura exterior para {name} desde hace más de 10 minutos y ha liberado la caldera: un termostato en una pasarela OpenTherm toma el control; de lo contrario, la calefacción queda apagada. Compruebe el sensor exterior o la entidad meteorológica. SAT recupera el control cuando vuelva."
+    },
+    "missing_room_temperatures": {
+      "title": "No se puede acceder a ninguna habitación",
+      "description": "SAT no puede leer ninguna habitación de {name} desde hace más de 10 minutos y ha liberado la caldera: un termostato en una pasarela OpenTherm toma el control; de lo contrario, la calefacción queda apagada. Compruebe los termostatos de las habitaciones. SAT recupera el control cuando vuelva alguno."
+    },
+    "running_on_fallback_sensor": {
+      "title": "Calefacción con una temperatura de respaldo",
+      "description": "Se ha perdido el sensor interior de {name}, por lo que SAT regula con {source} y mientras tanto no aprende nada. Los termostatos de radiador miden de más, así que la habitación puede quedar por debajo del objetivo. Compruebe el sensor. SAT vuelve a él por sí solo."
+    },
+    "missing_boiler": {
+      "title": "No se puede acceder a la pasarela de la caldera",
+      "description": "SAT no recibe nada de la pasarela de la caldera de {name} desde hace más de 10 minutos con la calefacción activa, así que ha dejado de controlarla e intenta liberar la caldera. Compruebe la pasarela y el broker MQTT. SAT recupera el control cuando vuelva la pasarela."
     }
   },
   "entity": {

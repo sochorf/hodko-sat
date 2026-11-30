@@ -26,7 +26,7 @@ class Head:
 
 
 # Reviewed software envelope; operating maximum remains a saved parameter.
-MAXIMUM_ALLOWED_WATER = 60
+MAXIMUM_ALLOWED_WATER = 65
 CORRECTION_RANGES = {
     'sustained_start': (1, 100, 1, '%'),
     'sustained_release': (0, 99, 1, '%'),

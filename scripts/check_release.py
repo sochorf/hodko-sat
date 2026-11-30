@@ -39,7 +39,7 @@ def check(root, *, publication=False, tag=None):
     before = policy['baseline_component_hashes']
     require(set(before) - set(actual) == set(policy['removed_local_files']), 'Removal inventory changed')
     require(sorted(k for k in actual if actual[k] != before.get(k)) == policy['changed_component_files'], 'Unexpected .51 delta')
-    require(policy['upstream_commit'] == 'a23f3d6a0150986d769ebd5b484d5c2209aae30d', 'Unreviewed upstream base')
+    require(policy['upstream_commit'] == '9c2fad9a7cdb0bf03b58fd0de4b873599e00b541', 'Unreviewed upstream base')
     for name, digest in policy['preserved_ally_core'].items():
         require(actual.get(name) == digest, 'Changed preserved PI/HR core: ' + name)
     require(inventory(root / 'tests') == policy['regression_hashes'], 'Changed/missing/extra regression files')

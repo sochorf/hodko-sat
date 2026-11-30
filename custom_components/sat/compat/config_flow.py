@@ -774,6 +774,15 @@ class SatOptionsFlowHandler(ModeFlow, config_entries.OptionsFlow):
 
         schema[vol.Required(CONF_SAMPLE_TIME, default=options[CONF_SAMPLE_TIME])] = selector.TimeSelector()
 
+        from ..handover import CONF_HANDOVER, Handover
+        if self._config_entry.data.get("mode") in ("mqtt_opentherm", "serial"):
+            key = vol.Optional(CONF_HANDOVER, default=options.get(CONF_HANDOVER, Handover.DISABLED))
+            choice = selector.SelectSelector(selector.SelectSelectorConfig(options=[
+                {"value": Handover.DISABLED, "label": "Disabled — stop CH"},
+                {"value": Handover.WALL_THERMOSTAT, "label": "Installed wall thermostat (OTGW)"},
+            ]))
+            schema[key] = choice
+
         return self.async_show_form(
             step_id="advanced",
             data_schema=vol.Schema(schema)

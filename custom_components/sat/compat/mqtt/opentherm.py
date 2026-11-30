@@ -208,6 +208,17 @@ class SatOpenThermMqttCoordinator(SatMqttCoordinator):
 
         await super().async_set_control_thermostat_setpoint(value)
 
+    async def async_handover_to_thermostat(self):
+        """Release CS/MM only; never change DHW or enable embedded SAT."""
+        # PI/HR already uses strict publishing; require it also in optional room mode.
+        old = getattr(self, "_hodko_strict_publish", False)
+        self._hodko_strict_publish = True
+        try:
+            await self._publish_command("CS=0")
+            await self._publish_command("MM=T")
+        finally:
+            self._hodko_strict_publish = old
+
     async def async_set_heater_state(self, state: DeviceState) -> None:
         await self._publish_command(f"CH={1 if state == DeviceState.ON else 0}")
 

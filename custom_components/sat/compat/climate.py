@@ -120,6 +120,9 @@ class SatClimate(SatEntity, ClimateEntity, RestoreEntity):
         self._mode_lock = asyncio.Lock()
         self._control_timeout = 30.0
         self._control_closing = False
+        from ..handover import handover_mode
+        self._handover_mode = handover_mode(config_entry.options, config_entry.data.get("mode"))
+        self._handover_complete = False
         self._shutdown_timeout = 15.0
         self._mode_timeout = 60.0
         self._hvac_mode = None
@@ -1135,10 +1138,31 @@ class SatClimate(SatEntity, ClimateEntity, RestoreEntity):
             self._window_sensor_handle.cancel()
         if self._ally_runtime is not None:
             self._ally_runtime.closed = True
+        had_heat_intent = self._hvac_mode == HVACMode.HEAT
         self._hvac_mode = HVACMode.OFF
         async with asyncio.timeout(65):
             async with self._mode_lock:
-                await self._async_shutdown()
+                await self._async_lifecycle_shutdown(had_heat_intent)
+
+    async def _async_lifecycle_shutdown(self, had_heat_intent):
+        from ..handover import Handover
+        # A second HA stop/unload must not reclaim control after successful release.
+        if getattr(self, "_handover_complete", False):
+            return
+        runtime = self._ally_runtime
+        can_delegate = had_heat_intent
+        if runtime is not None:
+            # An optional backup must not bypass an explicit operator/safety veto.
+            can_delegate = (can_delegate and runtime.startup_ready and not runtime.tripped
+                            and runtime.ports.permission(runtime.settings['enabled_entity']) is True
+                            and self.hass.states.is_state('input_boolean.heating_season', 'on')
+                            and not runtime.status.startswith('input_or_transport_error:'))
+        await self._async_shutdown()
+        if can_delegate and getattr(self, "_handover_mode", Handover.DISABLED) == Handover.WALL_THERMOSTAT:
+            async with self._control_lock:
+                async with asyncio.timeout(self._shutdown_timeout):
+                    await self._coordinator.async_handover_to_thermostat()
+            self._handover_complete = True
 
     async def _async_shutdown(self) -> None:
         """Drain the current cycle, then send OFF and a low setpoint.
