@@ -1,0 +1,27 @@
+# Offline compatibility environment only; never install this lock into live HA.
+homeassistant==2026.12.0
+pytest-homeassistant==2026.12.0
+pytest-timeout==2.4.0
+pytest-cov==7.1.0
+pyotgw==2.2.2
+sentry-sdk==2.19.2
+# Exact requirements of the relevant Core 2026.12.0 integration manifests.
+aiohttp_cors==0.8.1
+aiodiscover==3.3.2
+aiodhcpwatcher==1.2.7
+scapy==2.8.0
+janus==2.1.1
+paho-mqtt==2.1.0
+aioesphomeapi==46.30.0
+esphome-dashboard-api==1.4.0
+bleak-esphome==4.0.0
+matter-python-client==1.6.1
+matter-ble-proxy==0.7.1
+pyatmo==9.9.0
+aiohasupervisor==0.11.0
+protobuf==7.36.0
+
+# Matter imports HA camera/stream modules; these are never activated by tests.
+numpy==2.3.2
+av==19.0.2
+PyTurboJPEG==1.8.3

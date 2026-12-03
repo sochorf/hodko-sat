@@ -12,7 +12,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('checkout', nargs='?', type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument('--suite', choices=['all', 'upstream', 'regression', 'contract', 'sat5'], default='all')
-parser.add_argument('--profile', choices=['baseline', 'ha-2026.11', 'ha-2026.11.2', 'ha-2026.11.3'], default='ha-2026.11.2')
+parser.add_argument('--profile', choices=['baseline', 'ha-2026.11', 'ha-2026.11.2', 'ha-2026.11.3', 'ha-2026.12.0'], default='ha-2026.11.2')
 parser.add_argument('--ha-overlay', type=Path, help='Optional unpacked, pinned HA wheel for offline testing')
 parser.add_argument('--test-extras', type=Path, help='Optional offline test-only dependency overlay')
 args = parser.parse_args()
@@ -26,8 +26,8 @@ spec = json.loads((root / 'hodko/source.json').read_text())
 if platform.python_version() != spec['python']:
     raise SystemExit(f"Use Python {spec['python']}; found {platform.python_version()}")
 dependencies = [('homeassistant', spec['homeassistant']), ('pytest-homeassistant-custom-component', spec['pytest_homeassistant_custom_component'])]
-if args.profile.startswith('ha-2026.11'):
-    dependencies = [('homeassistant', {'ha-2026.11': '2026.11.1', 'ha-2026.11.2': '2026.11.2', 'ha-2026.11.3': '2026.11.3'}[args.profile]), ('pytest-homeassistant', '2026.11.1')]
+if args.profile.startswith('ha-'):
+    dependencies = [('homeassistant', {'ha-2026.11': '2026.11.1', 'ha-2026.11.2': '2026.11.2', 'ha-2026.11.3': '2026.11.3', 'ha-2026.12.0': '2026.12.0'}[args.profile]), ('pytest-homeassistant', '2026.12.0' if args.profile == 'ha-2026.12.0' else '2026.11.1')]
 for package, version in dependencies:
     if importlib.metadata.version(package) != version:
         raise SystemExit('Wrong dependency version: ' + package)
@@ -54,10 +54,10 @@ with tempfile.TemporaryDirectory(prefix='sat-offline-test-') as tmp:
            '-o', 'asyncio_mode=auto', '-o', 'asyncio_default_fixture_loop_scope=function',
            '-o', 'cache_dir=.pytest_cache/' + args.profile,
            '--junitxml=hodko-results-' + args.profile + '-' + args.suite + '.xml', *tests]
-    if args.profile.startswith('ha-2026.11'):
+    if args.profile.startswith('ha-'):
         # Official plugin uses respx in selected HA tests only; this suite never
         # imports those tests and must not load respx's optional fixture there.
         cmd[3:3] = ['-p', 'no:respx']
-    if args.profile not in ('ha-2026.11.2', 'ha-2026.11.3'):
+    if args.profile not in ('ha-2026.11.2', 'ha-2026.11.3', 'ha-2026.12.0'):
         cmd.extend(['--ignore=tests/test_marketplace.py'])
     raise SystemExit(subprocess.run(cmd, cwd=root, env=env).returncode)

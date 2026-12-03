@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [baseline, ha-2026.11.2]
+        profile: [baseline, ha-2026.11.2, ha-2026.12.0]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,11 +24,14 @@ jobs:
           python -m venv .venv
           if [ '${{ matrix.profile }}' = baseline ]; then
             uv pip sync hodko/requirements.lock --python .venv/bin/python --require-hashes
+          elif [ '${{ matrix.profile }}' = ha-2026.12.0 ]; then
+            uv pip sync hodko/requirements-ha-2026.12.lock --python .venv/bin/python --require-hashes
           else
             uv pip sync hodko/requirements-ha-2026.11.lock --python .venv/bin/python --require-hashes
             uv pip install --python .venv/bin/python --require-hashes --no-deps -r hodko/requirements-ha112.txt
           fi
-      - run: uv pip install --python .venv/bin/python --require-hashes --no-deps -r hodko/requirements-sat5.lock
+      - if: matrix.profile != 'ha-2026.12.0'
+        run: uv pip install --python .venv/bin/python --require-hashes --no-deps -r hodko/requirements-sat5.lock
       - run: .venv/bin/python scripts/check_release.py
       - name: Verify release tag and repository identity
         if: startsWith(github.ref, 'refs/tags/')

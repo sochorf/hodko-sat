@@ -55,8 +55,13 @@ maintenance tradeoff in [SAT5_ADOPTION.md](SAT5_ADOPTION.md).
 ## Validation
 
 Use Python 3.14.8. CI installs hash-pinned dependencies and runs socket-disabled
-tests against HA 2026.10.2 (historical regression) and 2026.11.2 (supported minimum).
-Install the additional test-only `hodko/requirements-sat5.lock` with hash checking
+tests against HA 2026.10.2 (historical regression), 2026.11.2 (supported minimum),
+and 2026.12.0. The latter uses the complete `hodko/requirements-ha-2026.12.lock`;
+do not overlay the older ESPHome dependencies from `requirements-sat5.lock`.
+Run `python scripts/run_tests.py --profile ha-2026.12.0` with that lock.
+This adds a compatibility test profile only; component files, saved options,
+Marketplace minimum version and release number remain unchanged.
+For the older profiles, install the additional test-only `hodko/requirements-sat5.lock` with hash checking
 after the HA lock. Run `python scripts/check_release.py` and `python scripts/run_tests.py` in that
 environment. Tests cover original upstream behavior, startup, DHW return, lease
 expiry, CS retry/keepalive, OFF suppression, counter wrap, original-time PI/HR
