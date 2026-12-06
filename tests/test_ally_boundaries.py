@@ -68,3 +68,28 @@ async def test_successful_publish_is_not_a_boiler_ack(ready):
     assert r.tripped == 'command_not_confirmed'
     k.async_set_heater_state.assert_awaited_with(DeviceState.OFF)
     k.async_set_control_setpoint.assert_awaited_with(10)
+
+
+async def test_active_shadow_share_frozen_correction_on_same_timeout_trace(ready):
+    from tests.test_ally_ha import confirmed_keepalive
+    c, r, k, clock, values = await confirmed_keepalive(ready)
+    r.engine.memory.sustained['A'] = (500, 4.0)
+    shadow = Observer(CONFIG['members'], CONFIG['enabled_entity'], 1000, r.policy, r.limits)
+    shadow.reports = deepcopy(r.reports)
+    shadow.telemetry = deepcopy(r.telemetry)
+    shadow.engine = deepcopy(r.engine)
+    states = {CONFIG['enabled_entity']: 'on', 'binary_sensor.a_eligible': 'on'}
+    r.poll.side_effect = TimeoutError()
+    for now in (1230, 1240, 1250):
+        clock[0] = now
+        monitor = None
+        if now == 1250:
+            r.poll.side_effect = None
+            monitor = {key: dict(value=v, epoch=6) for key, v in values.items()}
+            r.poll.return_value = deepcopy(monitor)
+        result = shadow.evaluate(states, monitor, now, now)
+        await c.async_control_heating_loop()
+        assert result['sustained_corrections'] == r.decision.corrections == {'A': 4.0}
+        assert result['proposed_water'] == r.decision.water
+        assert result['writes'] is False
+        k.async_set_heater_state.assert_not_awaited()

@@ -120,20 +120,47 @@ async def test_reload_preserves_failed_unload_barrier(hass, monkeypatch):
     setup.assert_not_called()
 
 
-def test_portable_demand_policy_is_unchanged_from_release51():
-    # Fixed independent reference hashes; never regenerate to bless policy edits.
-    # .3 intentionally adds DHW restart provenance in evidence/machine. Their
-    # pre-existing state/commands/timers still match the pinned .49 replay; new
-    # restart tests cover that reviewed delta. Do not regenerate those traces.
+def test_observed_policy_matches_pinned_reference_outside_timeout_recovery():
+    # Keep the independent .51 reference hashes. The 5.1.0.2 delta is explicitly
+    # covered by timeout tests; ordinary observed evaluation must still match.
+    import subprocess
+    import sys
+    import types
+    from dataclasses import asdict
+    from unittest.mock import patch
+    from custom_components.sat.ally.control import Engine
+    from custom_components.sat.ally.kernel import Policy
+    from tests.test_ally_mode import frame, reading
     expected = {
-        'kernel.py':'7d718449abb5deb1477e57bdf79b93bf3bd3ed747e6d0c24f44d83bdc5a3ed47',
-        'control.py':'a323da45085d78bb8d4bb2eb904da9ab4f974669e1b814cea9eeee526df7106f',
+        'kernel': '7d718449abb5deb1477e57bdf79b93bf3bd3ed747e6d0c24f44d83bdc5a3ed47',
+        'control': 'a323da45085d78bb8d4bb2eb904da9ab4f974669e1b814cea9eeee526df7106f',
     }
-    root=Path(__file__).resolve().parents[1]/'custom_components/sat/ally'
-    for name, digest in expected.items():
-        content = (root/name).read_bytes()
-        if name == 'kernel.py':
-            # The only 5.1.0.1 kernel delta is a selectable envelope, not policy.
-            assert b'MAXIMUM_ALLOWED_WATER = 65\n' in content
-            content = content.replace(b'MAXIMUM_ALLOWED_WATER = 65\n', b'MAXIMUM_ALLOWED_WATER = 60\n', 1)
-        assert hashlib.sha256(content).hexdigest() == digest
+    root = Path(__file__).resolve().parents[1]
+    package = types.ModuleType('_pinned_ally_reference')
+    package.__path__ = []
+    modules = {package.__name__: package}
+    for name in expected:
+        modules[package.__name__ + '.' + name] = types.ModuleType(package.__name__ + '.' + name)
+    with patch.dict(sys.modules, modules):
+        for name, digest in expected.items():
+            source = subprocess.check_output(['git', 'show',
+                '3538d9e:custom_components/sat/ally/' + name + '.py'], cwd=root)
+            normalized = source.replace(b'MAXIMUM_ALLOWED_WATER = 65\n',
+                                        b'MAXIMUM_ALLOWED_WATER = 60\n', 1)
+            assert hashlib.sha256(normalized).hexdigest() == digest
+            exec(compile(source, '<pinned-' + name + '>', 'exec'), modules[package.__name__ + '.' + name].__dict__)
+        policy = Policy(ttl=3900, maximum_water=65, sustained_max=8)
+        current = Engine({'a': 'A'}, policy)
+        baseline = modules[package.__name__ + '.control'].Engine({'a': 'A'}, policy)
+        for now in range(1000, 6101, 30):
+            pi = 100 if now < 4100 else 50 if now < 4300 else 15 if now < 4500 else 9
+            f = frame(pi)
+            f['outside'] = reading(5, now, 'otgw_report')
+            f['heads']['a']['eligible'] = reading(True, now, 'policy_evaluation')
+            if now > 5500:
+                f['heads']['a']['heat_required'] = reading(False, now)
+            enabled = now < 5900
+            assert asdict(current.evaluate(deepcopy(f), now, enabled=enabled)) == asdict(
+                baseline.evaluate(deepcopy(f), now, enabled=enabled))
+            for attr in ('calling', 'waiting', 'sustained', 'last_time'):
+                assert getattr(current.memory, attr) == getattr(baseline.memory, attr)

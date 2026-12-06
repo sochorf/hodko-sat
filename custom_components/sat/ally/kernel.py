@@ -85,6 +85,8 @@ class Memory:
     waiting: dict[str, float] = field(default_factory=dict)
     last_time: float | None = None
     sustained: dict[str, tuple[float | None, float]] = field(default_factory=dict)
+    sustained_observed_at: float | None = None
+    sustained_paused: bool = False
 
 
 @dataclass(frozen=True)
@@ -105,7 +107,8 @@ def fresh(r: Reading, now: float, epoch: float, ttl: float) -> bool:
 
 
 def decide(heads: list[Head], outside: Reading, now: float, epoch: float,
-           memory: Memory, policy: Policy = Policy(), *, enabled: bool = True) -> Decision:
+           memory: Memory, policy: Policy = Policy(), *, enabled: bool = True,
+           corrections_observed: bool = True) -> Decision:
     """Return a shadow proposal; explicit disable dominates all sensor states.
 
     epoch is the current observer session start. Restored retained data cannot
@@ -118,9 +121,20 @@ def decide(heads: list[Head], outside: Reading, now: float, epoch: float,
         raise ValueError('Replay must be chronological')
     previous_time = memory.last_time
     dt = 0 if previous_time is None else now - previous_time
-    if dt > policy.sustained_gap:
+    paused_interval = not corrections_observed or memory.sustained_paused
+    # A cached evaluation must not renew the correction's continuity deadline.
+    # Resume also excludes the final unobserved interval from qualification/gain.
+    if dt > policy.sustained_gap or (paused_interval and
+            (memory.sustained_observed_at is None or
+             now - memory.sustained_observed_at > policy.sustained_gap)):
         memory.sustained.clear()
         dt = 0
+    if paused_interval:
+        memory.sustained = {zone: (None if since is None else since + dt, correction)
+                            for zone, (since, correction) in memory.sustained.items()}
+    if corrections_observed:
+        memory.sustained_observed_at = now
+    memory.sustained_paused = not corrections_observed
     memory.last_time = now
     if not enabled:
         memory.calling.clear()
@@ -182,10 +196,11 @@ def decide(heads: list[Head], outside: Reading, now: float, epoch: float,
             if recent is None:
                 since, correction = None, 0.0
             elif recent >= policy.sustained_start:
-                if since is None:
-                    since = now
-                active_dt = min(dt, max(0, now - since - policy.sustained_delay))
-                correction = min(policy.sustained_max, correction + active_dt * policy.sustained_rise / 60)
+                if corrections_observed:
+                    if since is None:
+                        since = now
+                    active_dt = 0 if paused_interval else min(dt, max(0, now - since - policy.sustained_delay))
+                    correction = min(policy.sustained_max, correction + active_dt * policy.sustained_rise / 60)
             else:
                 since = None
                 if recent <= policy.sustained_release:

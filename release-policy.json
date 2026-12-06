@@ -88,11 +88,13 @@
   },
   "changed_component_files": [
     "__init__.py",
+    "ally/control.py",
     "ally/evidence.py",
     "ally/kernel.py",
     "ally/machine.py",
     "ally/mode_flow.py",
     "ally/runtime.py",
+    "ally/shadow.py",
     "area.py",
     "binary_sensor.py",
     "boiler_health.py",
@@ -232,15 +234,15 @@
     "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "__init__.py": "48b7c806231b09af1aff9a43336847db3045bc41d3fdb422b6f9d76a636049f3",
     "ally/__init__.py": "0d1ec24c867d6f3c3374668b35e7ebfb8b91de9e653122fd36ea6e25f3916dcc",
-    "ally/control.py": "a323da45085d78bb8d4bb2eb904da9ab4f974669e1b814cea9eeee526df7106f",
+    "ally/control.py": "f31f071a44d6970c37a75353f741228ca84c21b1c93b1c75c79c13004e3e89c7",
     "ally/evidence.py": "a973a350ff393ef1e4f73f1b4e25476507a70fe02ab9e082e00cbc2365c178af",
-    "ally/kernel.py": "a575c47b9d81b75e25aad46544342f292baecf000f6dc5976abec2b6d98260a4",
-    "ally/machine.py": "e6e6316b60a94b7f09b61285feb02ea1ee9d08dc7790a6bc86d1846d6474d28c",
+    "ally/kernel.py": "cc6443089170fd5b9b9223368fa27dce4416648e11bac9fd0b48c9f29448801d",
+    "ally/machine.py": "cc99e5322330e030a929142d884025c9401759080ee9eb0967d9052e40eacc03",
     "ally/mode_flow.py": "a79548d804c99f03a6a866ce84d07ec20d3f590cf5ebc35cb932270ce98a35c6",
     "ally/monitor.py": "0aba78c43773d5b123c95b9a2f59caa840743b70f3277f0cfc4560b9fef89f24",
     "ally/mqtt_monitor.py": "1e26f0f16054a0a27becd2d464d02b314a380084f836b3959f95aea3fbcd72cd",
     "ally/runtime.py": "3477f94f762bcc567a691a28c09962cd62872179a6ffdacf73bd129a0d6c9d09",
-    "ally/shadow.py": "398067305b7b9873a6af299484c47432d2863cbd3e9bb4925b793b9d56a5b1a8",
+    "ally/shadow.py": "bcd695f8e76701237c69961c361e5dbae8c3ae21053ddb9cd03b7b4fa90c7bcc",
     "ally/shadow_adapter.py": "98609a821836c682c3d0dcc87b3bed3011836e672694868b313cb7c030fc9841",
     "ally/shadow_sensor.py": "e45a402888735b166e1f8b8f5167628d71c9d05c6b818f8111a6d1cdd3140ec1",
     "area.py": "c0180e70300ccda8df8614fa84627a8b06d51b8bc5b9e894219d8cb130ea11ca",
@@ -343,7 +345,7 @@
     "helpers.py": "84891a0a64909655593e1b4ec6834f8343944fb9511fdf0dee19dd923ebb8df1",
     "icons.json": "5d182aa0b53b6e0bb91999373adb50eda1d2390d971620c13da4ff7404622daa",
     "inside_temperature.py": "88e87940519a5535e43177dbd3d9225ebed23830099c8f3e235ef56dda8236a8",
-    "manifest.json": "71bdfce518f4e5b4b90e9d14c236ca726c43d906ecd99f696d746cfcd05f43f4",
+    "manifest.json": "7f7a373c643931d3300481b6fa089e849421a17394700223b788e3122d702feb",
     "manufacturer.py": "b5aade1a773a572f4d5393280d00e022de23b5f33691e222a6dfbb884b512943",
     "manufacturers/atag.py": "81cae3690e43ae7ced23c46586c71afdf4a07d32b95f63de3f67c690ca204baf",
     "manufacturers/baxi.py": "ccc5f5007b7c6011542e8a23b360d9cd5a8b4d9782ccb89fa686949d996176b0",
@@ -435,16 +437,14 @@
     "version": "5.0.0.1"
   },
   "preserved_ally_core": {
-    "ally/control.py": "a323da45085d78bb8d4bb2eb904da9ab4f974669e1b814cea9eeee526df7106f",
     "ally/monitor.py": "0aba78c43773d5b123c95b9a2f59caa840743b70f3277f0cfc4560b9fef89f24",
     "ally/mqtt_monitor.py": "1e26f0f16054a0a27becd2d464d02b314a380084f836b3959f95aea3fbcd72cd",
-    "ally/shadow.py": "398067305b7b9873a6af299484c47432d2863cbd3e9bb4925b793b9d56a5b1a8",
     "ally/shadow_adapter.py": "98609a821836c682c3d0dcc87b3bed3011836e672694868b313cb7c030fc9841",
     "ally/shadow_sensor.py": "e45a402888735b166e1f8b8f5167628d71c9d05c6b818f8111a6d1cdd3140ec1"
   },
   "previous_git_version": "4.2.1+hodko.51",
   "previous_release_commit": "0422d0d746b49ca57ad1567bf54ec4a6c9a80951",
-  "publication_ready": true,
+  "publication_ready": false,
   "published_repository": "sochorf/hodko-sat",
   "regression_hashes": {
     "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -453,24 +453,24 @@
     "const.py": "511b18cf87c66fa037c574aa8d111c60d768633ccb9824c406672780d90b1aa5",
     "isolated/cold_start_cases.py": "c58a489add70ae740912717740b891dd390a8a7a5d0650a4bd13cccd090f5491",
     "sat_runtime49_traces.json": "4bd97ff0387fcf1174f40b7817f5e4d675512d76a21f95293a4a3cf28258f80a",
-    "test_ally_boundaries.py": "a32ef44fe9ed979045cb455c06010be6ad162b1a02c1694d745bcf50409205e4",
-    "test_ally_ha.py": "61b42be0efaea2127538888be39ca86354b2e9c6a3db1cb7f6c119a20721c43f",
+    "test_ally_boundaries.py": "fb4daac8ab21d5e964474385c33062d3e7f5998324cd0f165c6bae52a160b193",
+    "test_ally_ha.py": "2d3becf15801ec7d3fffadf60e9a4e9ac3002a784ff2e60d9a64357b57cf45f9",
     "test_ally_kernel.py": "ccf24b61e8648963c6862c9a5351dedcb00992508a0f797c9235f0376d8df9ca",
     "test_ally_mode.py": "9cced2b9628ba2472dfed7b269f744c0dabf4c69bc0def9611cb9e5b69729ecb",
-    "test_ally_shadow.py": "909f793c33d3a30a8afbdb17996429f9d5b7575c7bb78f46562582149c40a7ba",
+    "test_ally_shadow.py": "962dc40518190ee9445b9028503aaceea46e26391b562d770b77420f885b2881",
     "test_climate.py": "2d9accd3ce0243dc8df3acccf1fbd633d8e91138bfa9d62bcf62a35c5627db2e",
     "test_config_flow.py": "a93d8d7177ca99e5258e4d4ad5298c15477d007fe08fd42f031172108870519f",
     "test_git_handoff.py": "5baea9800db316cdece92664be1ec9480edd54e51046c6ddd8ee152f12198ecd",
     "test_hodko_runtime.py": "9649d9f5f43649a1b00e963386dd62946274366d6fc83adeb66139279d983228",
     "test_init.py": "cf78ebc88ee500b1a73016516a500ce1b35de480c58c9af08cdd329143db6829",
     "test_manufacturer.py": "c9ccf54fdb389b57f0ded70672fd17a37c2abf07aa739f3a201f082a850015df",
-    "test_marketplace.py": "41408a72770f105a5fbef7ad2e6736947cb70f583848fbc951add73ae13c1bc5",
+    "test_marketplace.py": "c27195834c8cac1bfdf96873bc1753e4f90d81662efaff406f58844bbfed37d6",
     "test_mqtt_monitor.py": "25fa9e0125b6e9961c3b432b6ac40b2c85d6475577a4f12476d75b3068173474",
     "test_otgw_monitor.py": "c99b8d16d05b1e861d0562a92fd802e651e0c43f2c0a06f594a85a9f4c0d5c03",
     "test_public_fork.py": "f83ccc6b71c8e3cf5be1d74c4e5faf9e53719a9a91294790ccbf83cc27446191",
     "test_sat51_handover.py": "fa3254f0fa863e06eb0158c316f7733e3076134f5f00ca2e3998ea77f6f0afc2",
     "test_sat5_cold_start.py": "b182653bc76ebb6c0382348797ab4a0405957be34965dbf85744923452b8c4a2",
-    "test_sat5_handoff.py": "81aba6c257c58b491d5f2d1e40e428305f634480112a02327118d43dd5a6fde2",
+    "test_sat5_handoff.py": "8506a89eee110dd539c26d1187512c3d75eb0a82b865b2eeac3ed6cf2d49f8ea",
     "test_sat5_services.py": "6fef126f248eae82ab22624934abee84f6a5a3b4c15d6e74f401cf6dd9d2a609",
     "test_sat_core_contract.py": "6f65131f950a0099445af666117fa3c5ee464c9d5584f245368d25dc41520c1a",
     "test_sat_flame_health.py": "6a1f617b3d7f81ac468079e53f2b707c5124c35efe1b3f995a95cd3053de3824",
@@ -528,7 +528,8 @@
     "upstream/test_water_heater.py": "478517288442223f9d2a9610e7034e813c664fe8c69470a57ba75b9f5da29e55",
     "upstream/test_wind.py": "d8ee00251c3842b779ff1cbb065dec82ee23fc177b1255abaef0de34553d3207",
     "upstream/test_wind_sensitivity.py": "4ff84fe5cf73486acd2fe61c7fb64fbc817bc6ddd885e9f0ab4869a420c10605",
-    "upstream/test_window_listener.py": "368d070a017ace4143b6098aa8a7b056b2337abec05029400b9fdabe2d17521f"
+    "upstream/test_window_listener.py": "368d070a017ace4143b6098aa8a7b056b2337abec05029400b9fdabe2d17521f",
+    "test_sustained_timeout.py": "ed9ad4f1c393656f3560eb5437aebc5ff0eec5eb6405e022c10f72d03ad51579"
   },
   "removed_local_files": [
     "ally-demand-devices.json",
@@ -569,7 +570,7 @@
   "retired_parametrized_cases": 24,
   "source_commit": "f0125cc176226ce30526239e047a4a4883d7f111",
   "upstream_commit": "9c2fad9a7cdb0bf03b58fd0de4b873599e00b541",
-  "version": "5.1.0.1",
+  "version": "5.1.0.2",
   "reviewed_dhw_restart_delta": {
     "ally/evidence.py": {
       "base_release": "5.0.0.2",
@@ -617,6 +618,32 @@
       "base_release": "5.0.0.3",
       "before_sha256": "9f32c83d053de3a6ffadece12cf95c13d1acc30b2c072d93d5c168179103f055",
       "after_sha256": "3ff10715dd74ed53fd18c16e5c621be47ad43b4d12c4a8fae18cc34be5838de4"
+    }
+  },
+  "reviewed_correction_recovery_delta": {
+    "ally/kernel.py": {
+      "base_release": "5.1.0.1",
+      "base_commit": "3538d9e",
+      "before_sha256": "a575c47b9d81b75e25aad46544342f292baecf000f6dc5976abec2b6d98260a4",
+      "after_sha256": "cc6443089170fd5b9b9223368fa27dce4416648e11bac9fd0b48c9f29448801d"
+    },
+    "ally/control.py": {
+      "base_release": "5.1.0.1",
+      "base_commit": "3538d9e",
+      "before_sha256": "a323da45085d78bb8d4bb2eb904da9ab4f974669e1b814cea9eeee526df7106f",
+      "after_sha256": "f31f071a44d6970c37a75353f741228ca84c21b1c93b1c75c79c13004e3e89c7"
+    },
+    "ally/machine.py": {
+      "base_release": "5.1.0.1",
+      "base_commit": "3538d9e",
+      "before_sha256": "e6e6316b60a94b7f09b61285feb02ea1ee9d08dc7790a6bc86d1846d6474d28c",
+      "after_sha256": "cc99e5322330e030a929142d884025c9401759080ee9eb0967d9052e40eacc03"
+    },
+    "ally/shadow.py": {
+      "base_release": "5.1.0.1",
+      "base_commit": "3538d9e",
+      "before_sha256": "398067305b7b9873a6af299484c47432d2863cbd3e9bb4925b793b9d56a5b1a8",
+      "after_sha256": "bcd695f8e76701237c69961c361e5dbae8c3ae21053ddb9cd03b7b4fa90c7bcc"
     }
   }
 }

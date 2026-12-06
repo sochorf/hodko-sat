@@ -458,9 +458,13 @@ class OperationalMachine:
                             'observed_at': observation_utc(wall - (mono-self.telemetry.fields['outsidetemperature'][2]))}}
 
 
-    def refresh_demand(self):
+    def refresh_demand(self, *, corrections_observed=None):
         mono, wall = self.ports.monotonic(), self.ports.wall_time()
-        self.decision = self.engine.evaluate(self.frame(wall, mono), wall)
+        if corrections_observed is None:
+            # A report arriving during a failed read/write must not resume gain.
+            corrections_observed = not self.engine.memory.sustained_paused
+        self.decision = self.engine.evaluate(self.frame(wall, mono), wall,
+                                            corrections_observed=corrections_observed)
         self.last_decision_at = observation_utc(wall)
         self.decision_sequence = self.reports.seq
 
@@ -500,10 +504,9 @@ class OperationalMachine:
                     not 0 <= water < self.policy.maximum_water + self.limits.water_margin or
                     self.telemetry.number('maxrelmodlvl', now) != self.modulation_limit):
                 return False
-            # Never accumulate sustained-demand correction through an unobserved gap.
-            self.engine.memory.sustained.clear()
-            self.refresh_demand()
-            self.engine.memory.sustained.clear()
+            # Keep earned correction only inside the original bounded gap. Recheck
+            # every room and its source TTL, but never credit unobserved time.
+            self.refresh_demand(corrections_observed=False)
             return self.decision.heat is True
         except (ValueError, TypeError, KeyError):
             return False
@@ -866,7 +869,7 @@ class OperationalMachine:
                 if not self.gate():
                     await self.stop('inputs_changed')
                     return
-                self.refresh_demand()
+                self.refresh_demand(corrections_observed=True)
                 if self.decision.heat is True and not await self.acquire_modulation(mono):
                     return
                 if self.last_cs_refresh is not None and mono-self.last_cs_refresh >= CS_REFRESH_DEADLINE:

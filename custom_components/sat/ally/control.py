@@ -32,7 +32,7 @@ class Engine:
         self.memory = Memory()
         self.session = self.epoch = self.last = None
 
-    def evaluate(self, frame, now, *, enabled=True):
+    def evaluate(self, frame, now, *, enabled=True, corrections_observed=True):
         if not isfinite(now) or (self.last is not None and now < self.last):
             self.reset()
             raise ValueError('Clock reversal')
@@ -54,7 +54,7 @@ class Engine:
                               evidence(row.get('heat_required'), {'zcl_attributeReport', 'zcl_readResponse'}),
                               evidence(row.get('eligible'), {'policy_evaluation'})))
         return decide(heads, evidence(frame.get('outside'), {'otgw_report'}), now, self.epoch,
-                      self.memory, self.policy, enabled=enabled)
+                      self.memory, self.policy, enabled=enabled, corrections_observed=corrections_observed)
 
 
 class Reports:

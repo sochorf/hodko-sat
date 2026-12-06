@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix='sat-offline-test-') as tmp:
     elif args.suite == 'contract':
         tests = ['tests/test_sat_core_contract.py', 'tests/test_sat_operational_machine.py', 'tests/test_ally_boundaries.py', 'tests/test_sat5_handoff.py', 'tests/test_sat5_services.py']
     elif args.suite == 'regression':
-        tests = ['tests/test_sat_shutdown.py', 'tests/test_sat_flame_health.py', 'tests/test_hodko_runtime.py', 'tests/test_ally_mode.py', 'tests/test_ally_ha.py', 'tests/test_ally_kernel.py', 'tests/test_ally_shadow.py', 'tests/test_shadow_adapter.py', 'tests/test_otgw_monitor.py', 'tests/test_mqtt_monitor.py', 'tests/test_sat_core_contract.py', 'tests/test_sat_operational_machine.py', 'tests/test_ally_boundaries.py']
+        tests = ['tests/test_sustained_timeout.py', 'tests/test_sat_shutdown.py', 'tests/test_sat_flame_health.py', 'tests/test_hodko_runtime.py', 'tests/test_ally_mode.py', 'tests/test_ally_ha.py', 'tests/test_ally_kernel.py', 'tests/test_ally_shadow.py', 'tests/test_shadow_adapter.py', 'tests/test_otgw_monitor.py', 'tests/test_mqtt_monitor.py', 'tests/test_sat_core_contract.py', 'tests/test_sat_operational_machine.py', 'tests/test_ally_boundaries.py']
     cmd = [sys.executable, '-m', 'pytest', '-q', '--disable-socket', '--allow-unix-socket', '--timeout=30',
            '-o', 'asyncio_mode=auto', '-o', 'asyncio_default_fixture_loop_scope=function',
            '-o', 'cache_dir=.pytest_cache/' + args.profile,

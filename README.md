@@ -2,8 +2,8 @@
 
 Local maintenance fork of [Smart Autotune Thermostat](https://github.com/Alexwijn/SAT),
 combining **SAT 5.1.0** with an explicitly isolated **Hodko PI/HR** controller.
-Version: **5.1.0.1**, publication prepared; not published or installed.
-The immediate rollback is the published **5.0.0.3** release.
+Version: **5.1.0.2**, offline candidate; not published or installed.
+The immediate rollback is the published **5.1.0.1** release.
 Read [5.1 migration and optional handover](SAT51_ADOPTION.md).
 
 Read [SAT5 adoption and limits](SAT5_ADOPTION.md) before reviewing this change.
@@ -14,7 +14,7 @@ SAT5 features are not automatically activated for existing PI/HR installations.
 The publication target is `sochorf/hodko-sat`. Publication and installation are
 separate operations; preparing this tree does not publish or install it.
 The existing fork publishes releases through standard Marketplace metadata.
-See the [publication procedure](PUBLISHING.md) and [5.1.0.1 candidate notes](RELEASE_NOTES.md).
+See the [publication procedure](PUBLISHING.md) and [5.1.0.2 candidate notes](RELEASE_NOTES.md).
 
 The `sat` integration domain, saved settings, entity identities and report-cache
 keys remain unchanged. Existing water limits are preserved, including a saved
@@ -35,11 +35,14 @@ The HA/transport adapters remain necessary; this is not an independent ESP32 con
 
 ## Package boundaries
 
-The PI/HR demand/ramp engine remains byte-identical with .51. The kernel changes
-only its selectable software envelope from 60 to 65 °C; saved/default parameters
-stay unchanged. The operating machine and DHW evidence remain byte-identical to
-5.0.0.3, including its bounded restart checkpoint. Optional handover is confined
-to lifecycle adapters, and default-off golden control traces remain unchanged.
+The 5.1.0.2 delta preserves earned high-demand correction through the existing
+bounded transport grace window in active SAT and shadow. Unobserved time never
+adds correction or finishes qualification; original deadlines and safety vetoes
+still apply. Normal observed evaluation is compared to the pinned 5.1.0.1 source.
+Read [correction recovery and rollback](CORRECTION_RECOVERY.md).
+The ramp, command transports, startup, DHW recovery, native SAT5 control and
+optional handover are unchanged from 5.1.0.1. The selectable65 °C envelope and
+saved/default parameters are unchanged.
 The previous HA/transport adapter lives in `compat`.
 The .2 repair removes colliding HA platform imports and initializes climate
 before its dependent diagnostics, including when shadow starts first.
@@ -59,8 +62,7 @@ tests against HA 2026.10.2 (historical regression), 2026.11.2 (supported minimum
 and 2026.12.0. The latter uses the complete `hodko/requirements-ha-2026.12.lock`;
 do not overlay the older ESPHome dependencies from `requirements-sat5.lock`.
 Run `python scripts/run_tests.py --profile ha-2026.12.0` with that lock.
-This adds a compatibility test profile only; component files, saved options,
-Marketplace minimum version and release number remain unchanged.
+Saved options and the Marketplace minimum version remain unchanged.
 For the older profiles, install the additional test-only `hodko/requirements-sat5.lock` with hash checking
 after the HA lock. Run `python scripts/check_release.py` and `python scripts/run_tests.py` in that
 environment. Tests cover original upstream behavior, startup, DHW return, lease
@@ -78,13 +80,10 @@ prove live HA startup, hydraulic operation or delivery of a boiler command.
 
 See [migration and rollback](MIGRATION.md), [upstream documentation](README.upstream.md)
 and [license](LICENSE). Upstream credits and license notices are retained.
-The migration is committed and locally reviewed; `publication_ready=true`
-records technical readiness only. Commit the final readiness metadata before
-separately authorized publication. Hosted CI and a public archive have not yet
-been verified for 5.1.0.1. Original-time DHW checkpoints
-never restore command ACKs or renew cooling/window deadlines. See the release
-notes for orderly-shutdown, ceiling and historical replay limitations. Preparation
-is not permission to publish, install, restart HA or change the boiler policy.
+The candidate has `publication_ready=false`. Review and commit it before a
+separately authorized publication preparation. No hosted CI or public archive
+has been verified for5.1.0.2. Preparation does not authorize publication,
+installation, HA restart or a boiler policy change.
 
 
 ## Upstream maintenance watch

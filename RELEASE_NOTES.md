@@ -1,3 +1,24 @@
+# 5.1.0.2 — bounded high-demand correction recovery (offline candidate)
+
+- Preserve already-earned correction during a short tolerated transport failure
+  in active PI/HR SAT and diagnostic shadow. No correction growth or qualification
+  credit for unobserved time, and no renewal of the original gap/report deadlines.
+- Recheck each room; invalid/expired/off demands still discard its correction.
+  Safety guards, ACK/CS deadlines, bounded retry, DHW and startup are unchanged.
+- Keep saved settings,65 °C envelope, native SAT5 logic and optional handover.
+  Roll back to5.1.0.1 through Marketplace; no schema migration is required.
+- Add historical failure-shape and cross-layer regressions, pinned-reference
+  comparison for ordinary observed behavior, and real offline Marketplace return
+  to5.1.0.1 with65 °C configuration preservation.
+
+Offline HA2026.12.0:1763 passed,1 historical skip,69 subtests. No hosted CI or
+live deployment is claimed.
+
+See [evidence, acceptance and deployment limits](CORRECTION_RECOVERY.md).
+This candidate is not published or installed.
+
+---
+
 # Hodko SAT 5.1.0.1
 
 Changes relative to 5.0.0.3, which remains the immediate return release.

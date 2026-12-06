@@ -183,3 +183,20 @@ def test_foreign_and_bad_member_reports_preserve_shadow_telemetry_and_other_heat
         result=o.evaluate(STATES|{'binary_sensor.bad':'on'},None,1004+seq,4+seq)
         assert result['status'] in ('heat','degraded') and result['writes'] is False
         assert result['zones']['room'] is True
+
+
+def test_shadow_timeout_freezes_earned_correction_and_preserves_receipts():
+    from copy import deepcopy
+    o = observer(); ready(o)
+    for now in range(1034, 2805, 30):
+        o.evaluate(STATES, monitor(now), now, now - 1000)
+    assert o.result['sustained_corrections'] == {'room': 4}
+    proof, reports = deepcopy(o.telemetry.fields), deepcopy(o.reports.heads)
+    for now in (2830, 2840):
+        result = o.evaluate(STATES, None, now, now - 1000)
+        assert result['reason'] == 'telemetry_retry'
+        assert result['sustained_corrections'] == {'room': 4}
+        assert o.telemetry.fields == proof and o.reports.heads == reports
+        assert result['writes'] is False
+    assert o.evaluate(STATES, monitor(2850), 2850, 1850)['sustained_corrections'] == {'room': 4}
+    assert o.evaluate(STATES, monitor(2880), 2880, 1880)['sustained_corrections'] == {'room': 4.1}

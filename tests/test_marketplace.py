@@ -26,8 +26,8 @@ from homeassistant.components.update.entity import _version_is_newer
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "sat"
-FIRST = "5.1.0.1"
-NEXT = "5.1.0.2"  # Synthetic local fixture only; never published.
+FIRST = "5.1.0.2"
+NEXT = "5.1.0.3"  # Synthetic local fixture only; never published.
 COMPONENT = ROOT / "custom_components" / DOMAIN
 
 
@@ -327,26 +327,28 @@ async def test_downgrade_restores_actual_release51_files(market, monkeypatch):
     assert not (path/'compat').exists()
 
 @pytest.mark.parametrize('outcome', ['success', 'partial_download'])
-async def test_actual_503_update_candidate_and_return(market, monkeypatch, outcome):
+@pytest.mark.parametrize('previous,revision,count,cap', [
+    ('5.0.0.3', '0422d0d', 161, 55), ('5.1.0.1', '3538d9e', 168, 65)])
+async def test_actual_update_candidate_and_return(market, monkeypatch, outcome, previous, revision, count, cap):
     """Local release audit, genuine Git trees and actual Marketplace transaction."""
     import io
     import subprocess
     import tarfile
     from copy import deepcopy
     from homeassistant.helpers import device_registry as dr, entity_registry as er
-    raw = subprocess.check_output(['git','archive','0422d0d:custom_components/sat'],cwd=ROOT)
+    raw = subprocess.check_output(['git','archive',revision + ':custom_components/sat'],cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
         old = {x.name:tar.extractfile(x).read() for x in tar.getmembers() if x.isfile()}
-    assert len(old) == 161
-    trees = {'5.0.0.3': old, '5.1.0.1': {
+    assert len(old) == count
+    trees = {previous: old, FIRST: {
         f.relative_to(COMPONENT).as_posix():f.read_bytes()
         for f in COMPONENT.rglob('*') if f.is_file() and '__pycache__' not in f.parts}}
     hass = market.hass
     active = MockConfigEntry(domain='sat',version=10,data={'mode':'mqtt_opentherm'},
-        options={'hodko_control_mode':'ally_demand','maximum_setpoint':55,
+        options={'hodko_control_mode':'ally_demand','maximum_setpoint':cap,
                  'hodko_ally':{'members':{'fixture-zone':{'name':'room'}}}})
     shadow = MockConfigEntry(domain='sat',version=10,data={'mode':'ally_shadow'},
-        options={'hodko_shadow':{'maximum_water':55,'members':{'fixture-zone':{'name':'room'}}}})
+        options={'hodko_shadow':{'maximum_water':cap,'members':{'fixture-zone':{'name':'room'}}}})
     active.add_to_hass(hass);shadow.add_to_hass(hass)
     original_entries = [deepcopy(e.as_dict()) for e in (active,shadow)]
     device = dr.async_get(hass).async_get_or_create(config_entry_id=active.entry_id,identifiers={('sat','offline-test')})
@@ -364,27 +366,27 @@ async def test_actual_503_update_candidate_and_return(market, monkeypatch, outco
         for name, contents in trees[version].items():
             p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(contents)
     monkeypatch.setattr(r,'_async_download_version',download)
-    await install(r,'5.0.0.3')
+    await install(r,previous)
     old_hashes=hashes(path)
     if outcome=='partial_download':
         async def failed_download(version):
-            assert version=='5.1.0.1'
+            assert version==FIRST
             path.mkdir(parents=True,exist_ok=True)
             (path/'partial.py').write_text('# interrupted download')
             raise RuntimeError('offline simulated interruption')
         monkeypatch.setattr(r,'_async_download_version',failed_download)
         with pytest.raises(RuntimeError, match='offline simulated interruption'):
-            await r.async_install_repository(ref='5.1.0.1')
-        assert r.display_installed_version=='5.0.0.3'
+            await r.async_install_repository(ref=FIRST)
+        assert r.display_installed_version==previous
     else:
-        await install(r,'5.1.0.1')
-        assert hashes(path)=={k:hashlib.sha256(v).hexdigest() for k,v in trees['5.1.0.1'].items()}
-        await install(r,'5.0.0.3')
+        await install(r,FIRST)
+        assert hashes(path)=={k:hashlib.sha256(v).hexdigest() for k,v in trees[FIRST].items()}
+        await install(r,previous)
     assert hashes(path)==old_hashes
     assert [e.as_dict() for e in (active,shadow)]==original_entries
     assert er.async_get(hass).async_get(entity.entity_id).unique_id=='original-id'
     assert dr.async_get(hass).async_get(device.id) is not None
     for name,data in sentinels.items():assert (storage/name).read_text()==data
     saved=await get_storage_for_key(hass,'repositories').async_load()
-    assert saved[r.data.id]['version_installed']=='5.0.0.3'
-    assert not (path/'handover.py').exists()  # all new component files removed on return
+    assert saved[r.data.id]['version_installed']==previous
+    assert (path/'handover.py').exists() == ('handover.py' in old)  # exact previous release

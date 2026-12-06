@@ -4049,3 +4049,65 @@ async def test_optional_pihr_lifecycle_handover_respects_current_vetoes(ready,ve
     k.async_handover_to_thermostat=AsyncMock()
     await r.shutdown()
     assert k.async_handover_to_thermostat.await_count==(1 if veto=='none' else 0)
+
+
+async def test_dec6_read_timeout_preserves_earned_correction_without_reaging(ready):
+    """Historical failure shape: valid running heat, short read timeout, no CH OFF."""
+    from copy import deepcopy
+    c, r, k, clock, values = await confirmed_keepalive(ready)
+    # Seed already-earned correction; the kernel tests exercise earning it.
+    r.engine.memory.sustained['A'] = (500, 4.0)
+    proof, reports, ack = deepcopy(r.telemetry.fields), deepcopy(r.reports.heads), dict(r.last_ack)
+    r.poll.side_effect = TimeoutError()
+    for t in (1230, 1238, 1244):
+        clock[0] = t
+        await c.async_control_heating_loop()
+        assert r.status == 'telemetry_retry_holding_heat'
+        assert r.decision.corrections == {'A': 4.0}
+        assert r.engine.memory.sustained['A'][1] == 4.0
+        assert r.telemetry.fields == proof and r.reports.heads == reports
+        assert r.last_ack == ack and r.pending is None
+        k.async_set_heater_state.assert_not_awaited()
+    r.poll.side_effect = None
+    clock[0] = 1250
+    r.poll.return_value = {key: dict(value=v, epoch=6) for key, v in values.items()}
+    await c.async_control_heating_loop()
+    assert r.decision.corrections == {'A': 4.0}
+    k.async_set_heater_state.assert_not_awaited()
+
+
+async def test_write_retry_preserves_earned_correction_without_new_ack(ready):
+    c, r, k, clock, values = await confirmed_keepalive(ready)
+    r.engine.memory.sustained['A'] = (500, 4.0)
+    ack = dict(r.last_ack)
+    clock[0] = 1230
+    r.poll.return_value = {key: dict(value=v, epoch=6) for key, v in values.items()}
+    k.async_set_control_setpoint.side_effect = [TimeoutError(), None]
+    await c.async_control_heating_loop()
+    assert r.status == 'cs_retry_recovered'
+    assert r.cs_retry_attempts == r.cs_retry_successes == 1
+    assert r.decision.corrections == {'A': 4.08}
+    assert r.last_ack == ack and r.pending is None
+    assert r.engine.memory.sustained_paused
+    k.async_set_heater_state.assert_not_awaited()
+
+
+async def test_new_hr_during_failed_read_does_not_unpause_other_corrections(ready):
+    c, r, k, clock, values = await confirmed_keepalive(ready)
+    r.engine.memory.sustained['A'] = (500, 4.0)
+    clock[0] = 1230
+    r.poll.side_effect = TimeoutError()
+    await c.async_control_heating_loop()
+    revision = r.revision
+    clock[0] = 1240
+    r.reports.heads['a']['heat_required']['value'] = False
+    r.revision += 1
+    assert r.inputs_allow_continuation(revision) is False
+    assert r.engine.memory.sustained == {}
+    r.reports.heads['a']['heat_required']['value'] = True
+    clock[0] = 1241
+    r.revision += 1
+    assert r.inputs_allow_continuation(revision) is True
+    assert r.decision.corrections == {'A': 0}
+    assert r.engine.memory.sustained_paused
+    k.async_set_heater_state.assert_not_awaited()

@@ -80,9 +80,6 @@ class Observer:
                 return self.result
             if monitor is not None:
                 self.telemetry.observe(monitor, mono)
-            else:
-                # Same original-age boundary as active mode. Never renew receipts.
-                self.engine.memory.sustained.clear()
             if any(self.telemetry.value(k, mono) != 'Off' for k in ('faultindicator', 'dhwmode')):
                 raise ValueError('fault_or_dhw')
             water = self.telemetry.number('boilertemperature', mono)
@@ -98,11 +95,9 @@ class Observer:
                      'session_started_at': utc(self.reports.epoch), 'heads': heads,
                      'outside': {'value': outside, 'evidence': 'otgw_report',
                                  'observed_at': observation_utc(wall-(mono-self.telemetry.fields['outsidetemperature'][2]))}}
-            decision = self.engine.evaluate(frame, wall)
+            decision = self.engine.evaluate(frame, wall, corrections_observed=monitor is not None)
             status = 'unknown' if decision.heat is None else ('degraded' if decision.degraded else 'heat') if decision.heat else 'off'
             self.result = self._result(status, 'telemetry_retry' if monitor is None else 'evaluated', decision)
-            if monitor is None:
-                self.engine.memory.sustained.clear()
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             self.engine.reset()
             self.result = self._result('unknown', str(exc))
