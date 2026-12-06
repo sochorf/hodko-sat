@@ -1,7 +1,8 @@
-# Bounded correction recovery — 5.1.0.2 candidate
+# Bounded correction recovery — 5.1.0.2
 
-Offline preparation only. No publication, installation, restart or live policy
-change is authorized by this document. Immediate rollback: **5.1.0.1**.
+Publication was explicitly authorized on6 December2026. Installation, restart
+or live policy changes remain outside that authorization. Immediate rollback:
+**5.1.0.1**. See [publication procedure](PUBLISHING.md).
 
 ## Evidence and defect
 
@@ -61,12 +62,14 @@ release inventory checks all168 current component files separately. The two
 initial rollback-test failures were an old assertion that handover.py must be
 absent after return;5.1.0.1 contains it. The corrected assertion checks the exact
 prior tree, and the full suite was rerun successfully. Existing deprecation/
-NotAppKey warnings remain. Other HA profiles and hosted CI were not rerun here.
+NotAppKey warnings remain. The subsequent code-commit CI passed all three HA profiles and watcher tests
+([run47665429840](https://github.com/sochorf/hodko-sat/actions/runs/47665429840)).
+Final branch/tag CI and public archive equality are separate release gates.
 
 ## Future rollout and rollback (not performed)
 
-1. Review and commit the candidate. Publish only after separate authorization and
-   CI/archive verification. Keep the published5.1.0.1 release available.
+1. The user committed the candidate and separately authorized publication. Require
+   final CI/archive verification. Keep the published5.1.0.1 release available.
 2. Before any authorized install, back up SAT files and existing active/shadow
    options/cache through the normal Marketplace/HA process. Record saved limits
    and current gate/CH/CS/DHW state. Do not copy private storage into Git.

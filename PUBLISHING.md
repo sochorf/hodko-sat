@@ -1,3 +1,56 @@
+# Publication — Hodko SAT 5.1.0.2
+
+Publication explicitly authorized6 December2026. This includes the necessary
+metadata commit, branch/tag push and stable GitHub release. **No installation,
+HA restart or live control/parameter changes.** Immediate rollback5.1.0.1
+preserves the saved65 °C envelope; do not use the older .3 procedure below for
+this rollout.
+
+## Reviewed source and gates
+
+User code commit: `cd6f46468844dc9b4d1c2b5e0f9fbebeec85ac6e`.
+Host context commit: `b23d1b4`; subsequent read-only verification `9d5ad76`.
+Final publication metadata must retain these exact Git trees:
+
+- `custom_components/sat`: `666d0096d2848e40fd5698c28fdebd86003a02b0` (168 files).
+- `tests`: `31fe890a7c7ee2389db9e265cde8ee370fd58d3f`.
+
+Local HA2026.12.0:1763 passed,1 expected historical host-copy skip,69 subtests.
+[Hosted code CI47665429840](https://github.com/sochorf/hodko-sat/actions/runs/47665429840)
+passed historical HA2026.10.2, supported HA2026.11.2, HA2026.12.0 and watcher
+jobs. The component/regression hashes and privacy guard passed. No code,
+settings, dependency or regression changes are part of the publication metadata.
+
+## Publication sequence
+
+1. Review and commit only release metadata/docs; verify the exact trees above,
+   clean state, `scripts/check_release.py --for-publication --tag 5.1.0.2`,
+   and absent5.1.0.2 tag/release.
+2. Push `codex/hodko-sat` without force. Require all four CI jobs successful on
+   the final SHA. Record the branch run in the host project's status.
+3. Create and push a new annotated5.1.0.2 tag pointing to that SHA. Require tag
+   CI, including the publication guard, then compare every source-archive file
+   byte for byte with the tagged Git tree, including all168 component files.
+4. Publish one stable release5.1.0.2 with the top5.1.0.2 section of
+   RELEASE_NOTES.md. Preserve older releases/tags. Re-read release/tag and verify
+   the source archive again. Do not retry a release write without checking
+   whether the first request succeeded.
+5. Record release URL, final SHA, CI run IDs and archive equality. No HA install.
+
+## Rollback and current heating
+
+Return release: [5.1.0.1](https://github.com/sochorf/hodko-sat/releases/tag/5.1.0.1),
+commit `7e3fc815b08e0d62c0cad29bcf23404cb2e06ff0`. Reinstall through Marketplace
+only during a separately approved deployment. Offline actual Marketplace tests
+cover complete return and interrupted downloads while preserving65 °C settings,
+entries/registries and original-time report/DHW caches. Correction is not
+persisted across restart. Keep automatic DHW active and Spook disabled.
+The current curve and saved limits are not changed by this release.
+
+---
+
+## Historical 5.1.0.1 publication preparation
+
 # Publication preparation — Hodko SAT 5.1.0.1
 
 Verified 30 November 2026. **Locally prepared for publication; not published or

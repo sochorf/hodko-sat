@@ -8,7 +8,7 @@
   "homeassistant": "2026.10.2",
   "pytest_homeassistant_custom_component": "0.13.373",
   "lock_tool": "uv==0.9.4",
-  "status": "offline-candidate-not-published",
+  "status": "publication-ready-not-installed",
   "ally_kernel_sha256": "cc6443089170fd5b9b9223368fa27dce4416648e11bac9fd0b48c9f29448801d",
   "upstream_sat5_commit": "9c2fad9a7cdb0bf03b58fd0de4b873599e00b541",
   "compatibility_release_commit": "d96348f2a3419baf841c3ce5ddb4bfcb6213ab78",

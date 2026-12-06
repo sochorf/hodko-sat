@@ -2,7 +2,7 @@
 
 Local maintenance fork of [Smart Autotune Thermostat](https://github.com/Alexwijn/SAT),
 combining **SAT 5.1.0** with an explicitly isolated **Hodko PI/HR** controller.
-Version: **5.1.0.2**, offline candidate; not published or installed.
+Version: **5.1.0.2**, publication authorized; installation is a separate operation.
 The immediate rollback is the published **5.1.0.1** release.
 Read [5.1 migration and optional handover](SAT51_ADOPTION.md).
 
@@ -14,7 +14,7 @@ SAT5 features are not automatically activated for existing PI/HR installations.
 The publication target is `sochorf/hodko-sat`. Publication and installation are
 separate operations; preparing this tree does not publish or install it.
 The existing fork publishes releases through standard Marketplace metadata.
-See the [publication procedure](PUBLISHING.md) and [5.1.0.2 candidate notes](RELEASE_NOTES.md).
+See the [publication procedure](PUBLISHING.md) and [5.1.0.2 release notes](RELEASE_NOTES.md).
 
 The `sat` integration domain, saved settings, entity identities and report-cache
 keys remain unchanged. Existing water limits are preserved, including a saved
@@ -44,7 +44,7 @@ The ramp, command transports, startup, DHW recovery, native SAT5 control and
 optional handover are unchanged from 5.1.0.1. The selectable65 °C envelope and
 saved/default parameters are unchanged.
 The previous HA/transport adapter lives in `compat`.
-The .2 repair removes colliding HA platform imports and initializes climate
+The earlier 5.0.0.2 repair removes colliding HA platform imports and initializes climate
 before its dependent diagnostics, including when shadow starts first.
 Public HA setup/platforms route exactly one policy, leaving existing room targets,
 DHW ownership and saved 55 °C unchanged. Shadow remains observation only.
@@ -80,10 +80,12 @@ prove live HA startup, hydraulic operation or delivery of a boiler command.
 
 See [migration and rollback](MIGRATION.md), [upstream documentation](README.upstream.md)
 and [license](LICENSE). Upstream credits and license notices are retained.
-The candidate has `publication_ready=false`. Review and commit it before a
-separately authorized publication preparation. No hosted CI or public archive
-has been verified for5.1.0.2. Preparation does not authorize publication,
-installation, HA restart or a boiler policy change.
+Publication of5.1.0.2 was explicitly authorized on6 December2026.
+`publication_ready=true` records the release review; it does not install or
+restart anything. The user-committed code passed all three hosted HA profiles
+and the watcher tests. Publication requires successful branch/tag CI on the
+final metadata commit and byte-for-byte comparison of its public archive.
+See [publication evidence and procedure](PUBLISHING.md).
 
 
 ## Upstream maintenance watch

@@ -1,4 +1,4 @@
-# 5.1.0.2 — bounded high-demand correction recovery (offline candidate)
+# 5.1.0.2 — bounded high-demand correction recovery
 
 - Preserve already-earned correction during a short tolerated transport failure
   in active PI/HR SAT and diagnostic shadow. No correction growth or qualification
@@ -11,11 +11,12 @@
   comparison for ordinary observed behavior, and real offline Marketplace return
   to5.1.0.1 with65 °C configuration preservation.
 
-Offline HA2026.12.0:1763 passed,1 historical skip,69 subtests. No hosted CI or
-live deployment is claimed.
+Offline HA2026.12.0:1763 passed,1 historical skip,69 subtests. The committed
+code passed hosted CI for HA2026.10.2,2026.11.2 and2026.12.0 plus watcher tests.
+Publication does not claim a live deployment or hydraulic acceptance.
 
 See [evidence, acceptance and deployment limits](CORRECTION_RECOVERY.md).
-This candidate is not published or installed.
+Installation through Marketplace and any HA restart require separate approval.
 
 ---
 
